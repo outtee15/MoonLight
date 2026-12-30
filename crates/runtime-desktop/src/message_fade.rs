@@ -1,5 +1,5 @@
 //! Skips message arrival and deletion fades for the
-//! `no-animation-message-fade` tweak ([`sunrise_sigs::locate::message_fade`]).
+//! `no-animation-message-fade` tweak ([`moonlight_sigs::locate::message_fade`]).
 //!
 //! Redirects only the arrival and deletion renders' calls to Mana's
 //! instant-motion check so that while enabled they take the instant path (the
@@ -14,8 +14,8 @@ use std::sync::{
    },
 };
 
-use sunrise_hook::image::Image;
-use sunrise_sigs::locate::message_fade;
+use moonlight_hook::image::Image;
+use moonlight_sigs::locate::message_fade;
 
 /// `fn(&App) -> bool`.
 type InstantFn = unsafe extern "C" fn(*mut u8) -> bool;

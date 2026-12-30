@@ -22,14 +22,14 @@ use std::{
    },
 };
 
-use sunrise_hook::image::Image;
-use sunrise_runtime::{
+use moonlight_hook::image::Image;
+use moonlight_runtime::{
    IconSpec,
    PickedGif,
    UiRefusal,
    WasmGifAction,
 };
-use sunrise_sigs::locate::gif_menu::{
+use moonlight_sigs::locate::gif_menu::{
    ENTRY_CAP,
    GifItem,
    GifMenu,
@@ -224,7 +224,7 @@ fn append(menu: &Menu, out: *mut u8, url: &str) {
          return;
       };
       let label = SharedString::from_str(&row.label);
-      let id = gpui::intern_str(&format!("sunrise-gif-action-{slot}"));
+      let id = gpui::intern_str(&format!("moonlight-gif-action-{slot}"));
       let mut item = Scratch::<ITEM_CAP>::zeroed();
       // SAFETY: each constructor builds one item, `item_size` bytes that
       // `ITEM_CAP` holds, taking the previous one, the label and the `Rc` by
@@ -286,14 +286,14 @@ unsafe extern "C" fn pressed(
       false
    };
    if !closed {
-      sunrise_runtime::wasm_gif_press(action, gif);
+      moonlight_runtime::wasm_gif_press(action, gif);
       return;
    }
    let spawned = std::thread::Builder::new()
-      .name("sunrise-gif-press".to_owned())
+      .name("moonlight-gif-press".to_owned())
       .spawn(move || {
          std::thread::sleep(std::time::Duration::from_millis(150));
-         sunrise_runtime::wasm_gif_press(action, gif);
+         moonlight_runtime::wasm_gif_press(action, gif);
       });
    if let Err(err) = spawned {
       log::warn!("gif menu: starting the press thread: {err}");

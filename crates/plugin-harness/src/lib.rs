@@ -40,14 +40,14 @@ pub use app::{
 };
 pub use discord::Device;
 pub use live::Live;
-pub use sunrise_runtime::HeldKeys;
+pub use moonlight_runtime::HeldKeys;
 pub use probe::{
    Report,
    buttons,
    canary,
    probe,
 };
-pub use sunrise_runtime::{
+pub use moonlight_runtime::{
    DmChannelMove,
    DmListLayoutSpec,
    DmSectionEvent,

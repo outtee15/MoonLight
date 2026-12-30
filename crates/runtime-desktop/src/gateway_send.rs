@@ -1,5 +1,5 @@
 // hooks libdiscord_gateway's SocketSink::start_send vtable slot for
-// sunrise.gateway.onSend, and its streams' poll_next to hand the gateway the
+// moonlight.gateway.onSend, and its streams' poll_next to hand the gateway the
 // events plugins enqueue
 
 use std::{
@@ -24,12 +24,12 @@ use std::{
    },
 };
 
-use sunrise_hook::image::Image;
-use sunrise_runtime::gateway::{
+use moonlight_hook::image::Image;
+use moonlight_runtime::gateway::{
    SendAction,
    observe_send,
 };
-use sunrise_sigs::{
+use moonlight_sigs::{
    Found,
    locate::gateway::{
       self,
@@ -85,7 +85,7 @@ const STREAM_IDLE: Duration = Duration::from_secs(120);
 /// for, so every one gets it, and the others ignore a nonce they never sent.
 struct Frame {
    /// A frame queued while no socket is open must not land on the next one's
-   /// handshake, nor outlive its queue entry in `sunrise_runtime::gateway`.
+   /// handshake, nor outlive its queue entry in `moonlight_runtime::gateway`.
    expires: Instant,
    text:    String,
    streams: Vec<usize>,
@@ -115,7 +115,7 @@ pub fn install(image: &Image<'static>, ix: &LazyIndex<'_>) {
    let found = match crate::located::get("gateway::send", || gateway::send(ix)) {
       Ok(found) => found,
       Err(err) => {
-         log::warn!("gateway send: {err}, sunrise.gateway.onSend inactive");
+         log::warn!("gateway send: {err}, moonlight.gateway.onSend inactive");
          return;
       },
    };
@@ -126,8 +126,8 @@ pub fn install(image: &Image<'static>, ix: &LazyIndex<'_>) {
       (found.start_send_fn, start_send_detour as *const () as usize)
    } else {
       let (Some(orig), Some(detour)) = (
-         sunrise_hook::image::sret_caller(found.start_send_fn),
-         sunrise_hook::image::sret_callee(start_send_detour as *const () as usize),
+         moonlight_hook::image::sret_caller(found.start_send_fn),
+         moonlight_hook::image::sret_callee(start_send_detour as *const () as usize),
       ) else {
          log::warn!("gateway send: no memory for arm64 sret thunks");
          return;
@@ -189,8 +189,8 @@ fn install_recv(image: &Image<'static>, located: Found<GatewayRecv>, can_alloc: 
          (Some(stream.poll_next), Some(detour as *const () as usize))
       } else {
          (
-            sunrise_hook::image::sret_caller(stream.poll_next),
-            sunrise_hook::image::sret_callee(detour as *const () as usize),
+            moonlight_hook::image::sret_caller(stream.poll_next),
+            moonlight_hook::image::sret_callee(detour as *const () as usize),
          )
       };
       let (Some(poll_next), Some(detour)) = (poll_next, detour) else {

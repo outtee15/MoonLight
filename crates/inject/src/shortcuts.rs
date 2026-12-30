@@ -3,7 +3,7 @@
 //!
 //! Discord's own shortcuts are pointed at the launcher too. Pinning Discord's
 //! window copies its Start Menu shortcut, so once Discord crashed or quit,
-//! that pin and the Start Menu entry would start it without Sunrise, at the
+//! that pin and the Start Menu entry would start it without MoonLight, at the
 //! access gate.
 
 use std::{
@@ -224,10 +224,10 @@ pub fn sync(app: &Path, launcher: &Path, remove: bool) -> misstep::Result<()> {
    let programs = known_folder(&FOLDER_PROGRAMS)?;
    let desktop = known_folder(&FOLDER_DESKTOP)?;
    let links = [
-      (programs.join("Sunrise.lnk"), "", "Discord with Sunrise"),
-      (desktop.join("Sunrise.lnk"), "", "Discord with Sunrise"),
+      (programs.join("MoonLight.lnk"), "", "Discord with MoonLight"),
+      (desktop.join("MoonLight.lnk"), "", "Discord with MoonLight"),
       (
-         programs.join("Sunrise (access gate only).lnk"),
+         programs.join("MoonLight (access gate only).lnk"),
          "--no-runtime",
          "Discord past the access gate, without plugins",
       ),
@@ -273,6 +273,23 @@ pub fn route(app: &Path, launcher: &Path) -> misstep::Result<()> {
    Ok(())
 }
 
+/// Points every shortcut that starts `old`, the launcher from before the
+/// rename, at `launcher`, and removes the ones that carry its name.
+pub fn take_over(old: &Path, launcher: &Path) -> misstep::Result<()> {
+   init_com()?;
+   for lnk in links()? {
+      if !Shortcut::load(&lnk).is_ok_and(|shortcut| same_path(&shortcut.target, old)) {
+         continue;
+      }
+      if named(&lnk, crate::former::NAME) {
+         fs::remove_file(&lnk)?;
+      } else {
+         retarget(&lnk, |path| same_path(path, old), launcher)?;
+      }
+   }
+   Ok(())
+}
+
 fn init_com() -> misstep::Result<()> {
    // SAFETY: the launcher's only thread, which never initializes COM another
    // way. It stays initialized until the process exits, and a second call
@@ -303,17 +320,19 @@ fn links() -> misstep::Result<Vec<PathBuf>> {
       .collect())
 }
 
-/// Shortcuts that may start Discord. Sunrise's own are left out.
+/// Shortcuts that may start Discord. MoonLight's own are left out.
 fn discord_links() -> misstep::Result<Vec<PathBuf>> {
    Ok(links()?
       .into_iter()
-      .filter(|path| {
-         !path
-            .file_name()
-            .and_then(OsStr::to_str)
-            .is_some_and(|name| name.starts_with("Sunrise"))
-      })
+      .filter(|path| !named(path, "MoonLight"))
       .collect())
+}
+
+fn named(shortcut: &Path, name: &str) -> bool {
+   shortcut
+      .file_name()
+      .and_then(OsStr::to_str)
+      .is_some_and(|file| file.starts_with(name))
 }
 
 fn same_path(left: &Path, right: &Path) -> bool {

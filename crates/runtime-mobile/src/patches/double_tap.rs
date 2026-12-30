@@ -16,12 +16,12 @@ use std::{
    },
 };
 
-use sunrise_runtime::Gesture;
-use sunrise_ui_mobile::{
+use moonlight_runtime::Gesture;
+use moonlight_ui_mobile::{
    Prop,
    prop,
 };
-use sunrise_wire::{
+use moonlight_wire::{
    Key,
    Value,
 };
@@ -82,7 +82,7 @@ pub fn tapped(node: i32, event: Key, payload: &Value, message: &str) -> bool {
    if !ON.load(Ordering::Acquire) || event != prop!("rowDoubleTap").key() {
       return false;
    }
-   let Some(gesture) = sunrise_runtime::wasm_double_tap(message, None) else {
+   let Some(gesture) = moonlight_runtime::wasm_double_tap(message, None) else {
       return false;
    };
    *PENDING.lock().unwrap_or_else(PoisonError::into_inner) = Some((gesture, Instant::now()));

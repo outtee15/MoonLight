@@ -1,7 +1,7 @@
 //! Every plugin's own tests, each a module named after its plugin, with `_`
 //! for `-`.
 //!
-//! They need `SUNRISE_STAND_IN`, `SUNRISE_EVENTS` and `SUNRISE_PLUGINS`, as
+//! They need `MOONLIGHT_STAND_IN`, `MOONLIGHT_EVENTS` and `MOONLIGHT_PLUGINS`, as
 //! [`plugin_harness::Paths::from_env`] reads them, which
 //! `scripts/test-plugins.nu` sets up.
 

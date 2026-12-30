@@ -1,4 +1,4 @@
-# Starts the pinned Discord for Windows with Sunrise's loader in Validation OS under QEMU, signed
+# Starts the pinned Discord for Windows with MoonLight's loader in Validation OS under QEMU, signed
 # into the account of plugin-harness's Discord, and runs `plugin-harness live` inside the guest.
 # The guest has no network: Discord's own names resolve to an address QEMU forwards to a TLS proxy
 # in front of the harness on the builder.
@@ -21,12 +21,12 @@ let
   # common package plus BenchMarkingToolsSupport, DeveloperTools and WPF-Support, and a startup
   # command that runs run.cmd from whichever disk has one. Only DISM on desktop Windows adds those
   # packages, so builders get the image added to their store by hand.
-  image = pkgs.runCommand "validation-os-26100.10068-sunrise.qcow2" {
+  image = pkgs.runCommand "validation-os-26100.10068-moonlight.qcow2" {
     nativeBuildInputs = [ pkgs.zstd ];
     src = pkgs.requireFile {
-      name = "validation-os-26100.10068-sunrise.qcow2.zst";
+      name = "validation-os-26100.10068-moonlight.qcow2.zst";
       sha256 = "52acd19def760e66b2dfe1e3c0d02bd0bc6a9aa6b2fa77d926ced3e6ee6244bc";
-      message = "Add the Validation OS image with nix-store --add-fixed sha256 validation-os-26100.10068-sunrise.qcow2.zst";
+      message = "Add the Validation OS image with nix-store --add-fixed sha256 validation-os-26100.10068-moonlight.qcow2.zst";
     };
   } "zstd -d --long=27 $src -o $out";
 
@@ -44,7 +44,7 @@ let
     brotli -dc <${distro} | tar -x -C $out --strip-components=1 files
   '';
 in
-pkgs.runCommand "sunrise-live-windows-x86_64"
+pkgs.runCommand "moonlight-live-windows-x86_64"
   {
     nativeBuildInputs = [
       pkgs.dosfstools
@@ -62,12 +62,12 @@ pkgs.runCommand "sunrise-live-windows-x86_64"
     socat OPENSSL-LISTEN:8443,bind=127.0.0.1,fork,reuseaddr,cert=${tls}/proxy.pem,verify=0 \
       TCP:127.0.0.1:8080 2> /dev/null &
 
-    mkdir -p disk/fake disk/sunrise
+    mkdir -p disk/fake disk/moonlight
     plugin-harness sign-in disk/fake
     cp ${tls}/ca.pem disk/fake/
-    cp ${windowsLoader}/bin/sunrise-inject.exe disk/sunrise/sunrise.exe
-    cp ${windowsLoader}/lib/sunrise.dll disk/sunrise/
-    echo ${version} > disk/sunrise/version.txt
+    cp ${windowsLoader}/bin/moonlight-inject.exe disk/moonlight/moonlight.exe
+    cp ${windowsLoader}/lib/moonlight.dll disk/moonlight/
+    echo ${version} > disk/moonlight/version.txt
     cp ${windowsHarness}/bin/plugin-harness.exe disk/
     # cmd reads a script with Unix line endings wrong.
     sed 's/$/\r/' ${./live-windows/run.cmd} > disk/run.cmd

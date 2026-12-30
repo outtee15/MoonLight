@@ -2,7 +2,7 @@
 //! [`PROPS`](crate::PROPS). Motion words and worklet patches show only their
 //! size.
 
-use sunrise_wire::Value;
+use moonlight_wire::Value;
 use serde::{
    Serialize,
    Serializer,

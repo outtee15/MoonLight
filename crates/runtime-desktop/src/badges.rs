@@ -22,8 +22,8 @@ use std::{
    sync::OnceLock,
 };
 
-use sunrise_hook::image::Image;
-use sunrise_sigs::locate;
+use moonlight_hook::image::Image;
+use moonlight_sigs::locate;
 
 use crate::gpui;
 

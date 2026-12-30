@@ -1,7 +1,7 @@
 //! The chat pane's message commands (reply, edit), which the message menu's
 //! items and the row's hover buttons run.
 
-use sunrise_hook::arm64::Insn;
+use moonlight_hook::arm64::Insn;
 
 use crate::{
    Found,

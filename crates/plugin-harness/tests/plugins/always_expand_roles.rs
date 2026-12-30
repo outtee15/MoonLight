@@ -1,4 +1,4 @@
-use sunrise_runtime::Tweak;
+use moonlight_runtime::Tweak;
 use plugin_harness::scenario;
 
 scenario!(expands_profile_roles, |app| {

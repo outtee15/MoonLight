@@ -1,5 +1,5 @@
 //! Plugin commands as Discord's own built-ins (`/shrug`, `/me`, ...): they
-//! join a copy of the built-in table, list in a Sunrise section, show their
+//! join a copy of the built-in table, list in a MoonLight section, show their
 //! options through the composer's matcher, and run in the executor with the
 //! values Discord parsed. Only the text a command returns reaches Discord.
 
@@ -28,8 +28,8 @@ use std::{
    },
 };
 
-use sunrise_hook::image::Image;
-use sunrise_runtime::{
+use moonlight_hook::image::Image;
+use moonlight_runtime::{
    arguments::{
       self,
       Argument,
@@ -42,7 +42,7 @@ use sunrise_runtime::{
    },
    wasm::commands::Suggestion,
 };
-use sunrise_sigs::locate::commands::{
+use moonlight_sigs::locate::commands::{
    BuiltinChoices,
    BuiltinCode,
    BuiltinLookup,
@@ -116,12 +116,12 @@ struct Pair {
 /// An `Rc`'s strong and weak counts.
 const RC_COUNTS: usize = 2 * WORD;
 /// An intl key that doesn't exist, so Discord shows the description itself.
-const KEY: &str = "SUNRISE_PLUGIN_COMMAND";
-const SECTION: &str = "Sunrise";
+const KEY: &str = "MOONLIGHT_PLUGIN_COMMAND";
+const SECTION: &str = "MoonLight";
 /// No app has it, and the list looks nothing up by it.
 const SECTION_APP: usize = 1;
 /// Built-in ids are `-{kind}`, which this never parses as.
-const ID: &str = "-sunrise-";
+const ID: &str = "-moonlight-";
 /// How long Discord's UI thread waits for a plugin; a slower one sends late.
 const RUN_WAIT: Duration = Duration::from_millis(250);
 /// Executor tags: send the `String` after it, a picker already open (which
@@ -1301,7 +1301,7 @@ fn suggester() -> Option<mpsc::Sender<Ask>> {
          .is_some_and(|(asked, _)| asked == typed)
    };
    std::thread::Builder::new()
-      .name("sunrise-suggest".to_owned())
+      .name("moonlight-suggest".to_owned())
       .spawn(move || {
          for (key, typed, channel) in queued {
             if !asking(&key, &typed) {
@@ -1659,7 +1659,7 @@ fn start(command: &Entry, arguments: Vec<Argument>, channel: String) -> Done {
    });
    let theirs = Arc::clone(&handoff);
    let spawned = std::thread::Builder::new()
-      .name("sunrise-command".to_owned())
+      .name("moonlight-command".to_owned())
       .spawn(move || {
          let name = command.name.clone();
          let done = run(&command, arguments, &channel, |done| theirs.answer(done));
@@ -1729,7 +1729,7 @@ fn run(
 ) -> Option<String> {
    let name = &command.name;
    if let Some(why) = wrong_channel(command, &arguments) {
-      sunrise_runtime::toast(&format!("/{name}: {why}"));
+      moonlight_runtime::toast(&format!("/{name}: {why}"));
       answer(Done::Refused);
       return None;
    }
@@ -1755,7 +1755,7 @@ fn sent(name: &str, outcome: Outcome) -> Option<String> {
       Outcome::Send(text) => Some(text),
       Outcome::Nothing => None,
       Outcome::Unknown => {
-         sunrise_runtime::toast(&format!("/{name} is no longer loaded"));
+         moonlight_runtime::toast(&format!("/{name} is no longer loaded"));
          None
       },
    }
@@ -1765,8 +1765,8 @@ fn sent(name: &str, outcome: Outcome) -> Option<String> {
 /// desktop notification, which isn't for Discord's UI thread to wait on.
 fn toast_later(message: String) {
    let shown = std::thread::Builder::new()
-      .name("sunrise-toast".to_owned())
-      .spawn(move || sunrise_runtime::toast(&message));
+      .name("moonlight-toast".to_owned())
+      .spawn(move || moonlight_runtime::toast(&message));
    if let Err(err) = shown {
       log::error!("built-in commands: {err}");
    }
@@ -1775,7 +1775,7 @@ fn toast_later(message: String) {
 /// Why a channel in `arguments` is of a type its parameter doesn't take. A
 /// channel Phoenix doesn't keep passes.
 fn wrong_channel(command: &Entry, arguments: &[Argument]) -> Option<String> {
-   let files = sunrise_runtime::state()?.files_dir();
+   let files = moonlight_runtime::state()?.files_dir();
    arguments.iter().find_map(|argument| {
       let Value::Channel(id) = argument.value else {
          return None;
@@ -1787,7 +1787,7 @@ fn wrong_channel(command: &Entry, arguments: &[Argument]) -> Option<String> {
       if parameter.channel_types.is_empty() {
          return None;
       }
-      let kind = sunrise_runtime::store::channel_type(&files, id)?;
+      let kind = moonlight_runtime::store::channel_type(&files, id)?;
       (!parameter.channel_types.contains(&kind)).then(|| {
          let wanted = parameter
             .channel_types
@@ -1828,7 +1828,7 @@ const MAX_FILE: u64 = 25 << 20;
 /// picker cancels the command.
 fn attach(name: &str, files: &[Parameter], mut arguments: Vec<Argument>) -> Option<Vec<Argument>> {
    for parameter in files {
-      let Some(path) = sunrise_ui_desktop::pick_path(&sunrise_ui_desktop::Pick::ANY) else {
+      let Some(path) = moonlight_ui_desktop::pick_path(&moonlight_ui_desktop::Pick::ANY) else {
          log::info!(
             "/{name}: no file picked for {}, so it did not run",
             parameter.name
@@ -1843,7 +1843,7 @@ fn attach(name: &str, files: &[Parameter], mut arguments: Vec<Argument>) -> Opti
             });
          },
          Err(why) => {
-            sunrise_runtime::toast(&format!("/{name}: {why}"));
+            moonlight_runtime::toast(&format!("/{name}: {why}"));
             return None;
          },
       }
@@ -2002,7 +2002,7 @@ unsafe extern "C" fn used(
    }
 }
 
-/// Moves plugin commands of the bare `/` list into a Sunrise section.
+/// Moves plugin commands of the bare `/` list into a MoonLight section.
 unsafe extern "C" fn browse(
    out: *mut u8,
    a1: Word,
@@ -2021,7 +2021,7 @@ unsafe extern "C" fn browse(
       // SAFETY: `out` is the `Vec` of sections the listing just built.
       let split = std::panic::catch_unwind(|| unsafe { split(state, sections, out) });
       if matches!(split, Ok(false) | Err(_)) {
-         log::warn!("built-in commands: the Sunrise section is not listed");
+         log::warn!("built-in commands: the MoonLight section is not listed");
       }
    }
    listed
@@ -2152,7 +2152,7 @@ unsafe fn name(command: *const u8) -> Pair {
    }
 }
 
-/// Labels the plugin commands matching a typed `/` with the Sunrise section.
+/// Labels the plugin commands matching a typed `/` with the MoonLight section.
 unsafe fn typed(env: *mut u8) -> Pair {
    let orig = orig(&TYPED);
    // SAFETY: forwards the closure's environment.
@@ -2280,7 +2280,7 @@ mod tests {
 
    #[test]
    fn subcommands_list_as_leaves_and_files_stay_off_the_options() {
-      use sunrise_runtime::arguments::{
+      use moonlight_runtime::arguments::{
          Subcommand,
          SubcommandKind,
       };
@@ -2479,7 +2479,7 @@ mod tests {
 
    #[test]
    fn layouts_that_dont_hold_together_are_refused() {
-      use sunrise_sigs::locate::commands::Bound;
+      use moonlight_sigs::locate::commands::Bound;
       let table = BuiltinTable {
          table:   0,
          count:   17,

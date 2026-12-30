@@ -12,7 +12,7 @@ use crate::{
    Picker,
    wasm::{
       Guest,
-      bindings::sunrise::plugin::{
+      bindings::moonlight::plugin::{
          messages,
          types::Place,
       },

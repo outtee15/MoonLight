@@ -4,7 +4,7 @@ use std::sync::{
    PoisonError,
 };
 
-use sunrise_sigs::locate::{
+use moonlight_sigs::locate::{
    CodePatch,
    apply_all,
    spotify,
@@ -87,7 +87,7 @@ pub fn release(tweak: Tweak) {
 }
 
 fn write(tweak: Tweak, patch: &CodePatch, on: bool) -> bool {
-   let Some(state) = sunrise_runtime::state() else {
+   let Some(state) = moonlight_runtime::state() else {
       return false;
    };
    // SAFETY: the locator patches one x86 opcode byte or one aligned arm64

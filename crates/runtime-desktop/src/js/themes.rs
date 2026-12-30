@@ -1,4 +1,4 @@
-//! `sunrise.themes` on desktop: `.theme.css` themes through
+//! `moonlight.themes` on desktop: `.theme.css` themes through
 //! [`crate::gpui_theme`], with the method names Android's themes use.
 
 use rquickjs::{

@@ -51,7 +51,7 @@ use object::{
       },
    },
 };
-use sunrise_hook::image::{
+use moonlight_hook::image::{
    BuildId,
    DataHits,
    Format,

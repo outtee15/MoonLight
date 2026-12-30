@@ -1,6 +1,6 @@
 use std::cell::RefCell;
 
-use sunrise::plugin::{
+use moonlight::plugin::{
    entities::Message,
    host::current_user,
    ui::{
@@ -11,7 +11,7 @@ use sunrise::plugin::{
    },
 };
 
-#[derive(sunrise_sdk::Settings)]
+#[derive(moonlight_sdk::Settings)]
 struct Options {
    #[setting(
       key = "reply",
@@ -36,7 +36,7 @@ struct Options {
    modifier: Modifier,
 }
 
-#[derive(Clone, Copy, sunrise_sdk::Choice)]
+#[derive(Clone, Copy, moonlight_sdk::Choice)]
 enum Modifier {
    #[choice(value = "none", label = "None")]
    None,
@@ -63,7 +63,7 @@ thread_local! {
 
 struct Taptap;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    settings: Options,
    grants: [],
    description: "Double-tap a message to reply, or your own to edit",
@@ -79,7 +79,7 @@ impl Plugin for Taptap {
       if matches!(key, OptionsKey::Modifier)
          && let Err(err) = sync_taps(options.modifier)
       {
-         sunrise::plugin::log::write(sunrise::plugin::log::Level::Error, &err);
+         moonlight::plugin::log::write(moonlight::plugin::log::Level::Error, &err);
       }
    }
 

@@ -1,8 +1,8 @@
-//! Sunrise stylesheets and JSON manifests painted into Phoenix mobile color
+//! MoonLight stylesheets and JSON manifests painted into Phoenix mobile color
 //! tables.
 //!
 //! Theming is [`Off`] on a build whose tables are not found or do not fit the
-//! slot list Sunrise ships, and every other part of Sunrise runs as before.
+//! slot list MoonLight ships, and every other part of MoonLight runs as before.
 //! Painting always starts from Phoenix's stock colors, so applying the same
 //! theme twice changes nothing and no theme is exactly stock.
 
@@ -23,9 +23,9 @@ use std::{
    time::Instant,
 };
 
-use sunrise_hook::image::Image;
-use sunrise_sigs::locate::mobile_theme::BASES;
-use sunrise_themes::{
+use moonlight_hook::image::Image;
+use moonlight_sigs::locate::mobile_theme::BASES;
+use moonlight_themes::{
    ThemeSpec,
    load_active_spec,
    load_config,
@@ -36,7 +36,7 @@ use sunrise_themes::{
       from_rgba,
    },
 };
-use sunrise_wire::{
+use moonlight_wire::{
    HostCall,
    Value,
    decode_dispatch,
@@ -100,7 +100,7 @@ fn ready() -> Result<&'static Tables, Off> {
    match TABLES.get() {
       Some(Ok(tables)) => Ok(tables),
       Some(Err(off)) => Err(off.clone()),
-      None => Err(Off::NotFound("Sunrise has not started".to_owned())),
+      None => Err(Off::NotFound("MoonLight has not started".to_owned())),
    }
 }
 
@@ -140,7 +140,7 @@ pub fn observe(payload: &[u8]) {
       return;
    };
    for item in items {
-      if let sunrise_wire::DispatchEvent::Host {
+      if let moonlight_wire::DispatchEvent::Host {
          event: got, args, ..
       } = item.event
          && got == event

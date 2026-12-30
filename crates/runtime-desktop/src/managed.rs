@@ -1,6 +1,6 @@
-//! Whether the running loader is the one Sunrise's launcher installed, which
+//! Whether the running loader is the one MoonLight's launcher installed, which
 //! an in-app update replaces, or a development build (`dev.ps1 -Desktop`,
-//! `sunrise-inject` with a local DLL, `LD_PRELOAD` of a local library, a dylib
+//! `moonlight-inject` with a local DLL, `LD_PRELOAD` of a local library, a dylib
 //! injected from `target/`) that every restart loads again. Offering the site's
 //! loader to one of those would promise a restart that changes nothing.
 //!
@@ -15,7 +15,7 @@ use std::{
    sync::OnceLock,
 };
 
-use sunrise_runtime::update::{
+use moonlight_runtime::update::{
    Channel,
    LoaderUpdates,
    VERSION,
@@ -24,7 +24,7 @@ use sunrise_runtime::update::{
 /// `crates/inject` keeps the installed loader's version here.
 #[cfg(windows)]
 pub const STAMP: &str = "version.txt";
-/// `sunrise-{linux,macos}.sh` keep the installed loader's version here.
+/// `moonlight-{linux,macos}.sh` keep the installed loader's version here.
 #[cfg(unix)]
 pub const STAMP: &str = "version";
 
@@ -105,14 +105,14 @@ fn same_file(a: &Path, b: &Path) -> bool {
 #[cfg(windows)]
 fn managed_path() -> Option<PathBuf> {
    let local = std::env::var_os("LOCALAPPDATA").filter(|dir| !dir.is_empty())?;
-   Some(PathBuf::from(local).join("Sunrise").join("sunrise.dll"))
+   Some(PathBuf::from(local).join("MoonLight").join("moonlight.dll"))
 }
 
 /// Where the launcher keeps the loader it installs: its `home`, which the
 /// installer took from `XDG_DATA_HOME` when it ran.
 #[cfg(target_os = "linux")]
 fn managed_path() -> Option<PathBuf> {
-   let named = sunrise_ui_desktop::launcher()
+   let named = moonlight_ui_desktop::launcher()
       .and_then(|launcher| std::fs::read_to_string(launcher).ok())
       .and_then(|text| crate::recovery::script_value(&text, "home"))
       .map(PathBuf::from);
@@ -121,16 +121,16 @@ fn managed_path() -> Option<PathBuf> {
          .filter(|dir| !dir.is_empty())
          .map(PathBuf::from)
          .or_else(|| Some(PathBuf::from(std::env::var_os("HOME")?).join(".local/share")))?;
-      Some(data.join("sunrise"))
+      Some(data.join("moonlight"))
    })?;
-   Some(home.join("libsunrise.so"))
+   Some(home.join("libmoonlight.so"))
 }
 
-/// Where `sunrise-macos.sh` keeps the loader its `Sunrise.app` copy loads.
+/// Where `moonlight-macos.sh` keeps the loader its `MoonLight.app` copy loads.
 #[cfg(target_os = "macos")]
 fn managed_path() -> Option<PathBuf> {
    let home = std::env::var_os("HOME").filter(|dir| !dir.is_empty())?;
-   Some(PathBuf::from(home).join("Library/Application Support/Sunrise/libsunrise.dylib"))
+   Some(PathBuf::from(home).join("Library/Application Support/MoonLight/libmoonlight.dylib"))
 }
 
 /// The file this loader was mapped from.
@@ -236,7 +236,7 @@ impl Kept {
             auto_update: true,
          } => {
             format!(
-               "Sunrise's launcher replaced it with {by} when Discord restarted, the loader the \
+               "MoonLight's launcher replaced it with {by} when Discord restarted, the loader the \
                 site lists for the {} channel and this Discord build (auto update is on in \
                 launcher.conf)",
                Channel::of_version(by).label()
@@ -247,7 +247,7 @@ impl Kept {
             auto_update: false,
          } => {
             format!(
-               "Sunrise's launcher replaced it with {by} when Discord restarted. Auto update is \
+               "MoonLight's launcher replaced it with {by} when Discord restarted. Auto update is \
                 off in launcher.conf, so the launcher only does that when the channel there \
                 differs from the installed loader's"
             )
@@ -255,7 +255,7 @@ impl Kept {
          Self::NotLoaded { running } => {
             format!(
                "it is installed, but Discord started with {running}. Quit Discord from the tray \
-                and open Sunrise again"
+                and open MoonLight again"
             )
          },
       }
@@ -358,7 +358,7 @@ mod tests {
    use super::*;
 
    fn scratch(name: &str) -> PathBuf {
-      let dir = std::env::temp_dir().join(format!("sunrise-managed-{name}-{}", std::process::id()));
+      let dir = std::env::temp_dir().join(format!("moonlight-managed-{name}-{}", std::process::id()));
       let _ = fs::remove_dir_all(&dir);
       fs::create_dir_all(&dir).unwrap();
       dir
@@ -367,14 +367,14 @@ mod tests {
    #[test]
    fn compares_canonical_paths() {
       let dir = scratch("paths");
-      let home = dir.join("Sunrise");
+      let home = dir.join("MoonLight");
       fs::create_dir_all(&home).unwrap();
       let loader = home.join("loader.bin");
       fs::write(&loader, b"loader").unwrap();
       let other = dir.join("loader.bin");
       fs::write(&other, b"loader").unwrap();
       assert!(same_file(&loader, &loader));
-      assert!(same_file(&home.join("../Sunrise/./loader.bin"), &loader));
+      assert!(same_file(&home.join("../MoonLight/./loader.bin"), &loader));
       assert!(!same_file(&other, &loader));
       assert!(!same_file(
          &home.join("missing.bin"),
@@ -392,7 +392,7 @@ mod tests {
    #[test]
    fn tells_managed_loaders_from_development_builds() {
       let dir = scratch("classify");
-      let home = dir.join("Sunrise");
+      let home = dir.join("MoonLight");
       let target = dir.join("target");
       fs::create_dir_all(&home).unwrap();
       fs::create_dir_all(&target).unwrap();
@@ -413,10 +413,10 @@ mod tests {
       );
       assert_eq!(
          classify(
-            Some(home.join("../Sunrise/loader.bin")),
+            Some(home.join("../MoonLight/loader.bin")),
             Some(installed.clone())
          ),
-         Loader::Managed(home.join("../Sunrise/loader.bin"))
+         Loader::Managed(home.join("../MoonLight/loader.bin"))
       );
       // A local build, even with a version file beside it.
       fs::write(target.join(STAMP), "2026.12.07.1200-abc1234\n").unwrap();

@@ -1,4 +1,4 @@
-#[derive(sunrise_sdk::Settings)]
+#[derive(moonlight_sdk::Settings)]
 #[expect(dead_code, reason = "the host reads these switches itself")]
 struct Options {
    #[setting(
@@ -53,14 +53,14 @@ struct Options {
 
 struct BetterFolders;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    platform: "desktop",
    settings: Options,
    grants: [],
    description: "Shows open server folders in a column beside the server list and opens or closes folders as you move between servers (Desktop)",
    version: "0.1.1",
    author: "bilgi42",
-   min_sunrise: "2026.12.13.2208",
+   min_moonlight: "2026.12.13.2208",
    enabled: false,
 )]
 impl Plugin for BetterFolders {}

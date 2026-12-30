@@ -1,5 +1,5 @@
 //! The DM header's voice and video call buttons, which
-//! `sunrise.ui.hide("dm.call")` leaves out. A `Some(CallButton)` owns its
+//! `moonlight.ui.hide("dm.call")` leaves out. A `Some(CallButton)` owns its
 //! label, so while hidden the detour answers no button for both without
 //! calling the original.
 
@@ -14,8 +14,8 @@ use std::{
    },
 };
 
-use sunrise_hook::image::Image;
-use sunrise_sigs::locate::calls;
+use moonlight_hook::image::Image;
+use moonlight_sigs::locate::calls;
 
 /// `call_buttons(out, client, channel_id) -> out`.
 type CallButtonsFn = unsafe extern "C" fn(*mut usize, *const c_void, u64) -> *mut usize;

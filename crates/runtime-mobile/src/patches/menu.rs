@@ -14,7 +14,7 @@ use std::{
    thread,
 };
 
-use sunrise_ui_mobile::Op;
+use moonlight_ui_mobile::Op;
 
 use crate::patches::{
    Before,

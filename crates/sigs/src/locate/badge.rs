@@ -26,7 +26,7 @@ use iced_x86::{
    DecoderOptions,
    OpKind,
 };
-use sunrise_hook::arm64::Insn;
+use moonlight_hook::arm64::Insn;
 
 use crate::{
    Found,

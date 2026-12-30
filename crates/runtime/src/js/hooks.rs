@@ -1,9 +1,9 @@
-//! Gateway hooks: `sunrise.on`, `hook`, `dispatch` and `enqueue`, and the
+//! Gateway hooks: `moonlight.on`, `hook`, `dispatch` and `enqueue`, and the
 //! `before` and `after` phases that run them.
 
 use std::sync::Arc;
 
-use sunrise_sigs::registry::EventId;
+use moonlight_sigs::registry::EventId;
 use rquickjs::{
    CatchResultExt,
    Ctx,
@@ -224,7 +224,7 @@ fn event_of<'js>(
       .iter()
       .find(|(_, _, handle)| handle.as_value() == sig)
       .map(|(event, ..)| *event)
-      .ok_or_else(|| Exception::throw_type(ctx, "expected a hook point from sunrise.gateway"))
+      .ok_or_else(|| Exception::throw_type(ctx, "expected a hook point from moonlight.gateway"))
 }
 
 fn register<'js>(
@@ -414,7 +414,7 @@ pub fn add_gateway_send_api<'js>(
          })
       },
    )?;
-   // keep onSend non-enumerable so Object.keys(sunrise.gateway) stays just event handles
+   // keep onSend non-enumerable so Object.keys(moonlight.gateway) stays just event handles
    let desc = Object::new(ctx.clone())?;
    desc.set("value", on_send)?;
    desc.set("enumerable", false)?;
@@ -431,7 +431,7 @@ pub fn add_gateway_send_api<'js>(
 mod tests {
    use std::sync::Mutex;
 
-   use sunrise_sigs::registry::GatewayRegistry;
+   use moonlight_sigs::registry::GatewayRegistry;
 
    use super::*;
    use crate::gateway::SendAction;

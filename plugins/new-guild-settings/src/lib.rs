@@ -3,7 +3,7 @@ use std::{
    collections::HashSet,
 };
 
-use sunrise::plugin::{
+use moonlight::plugin::{
    discord_write::{
       Write,
       WriteMethod,
@@ -31,13 +31,13 @@ use sunrise::plugin::{
    },
    types::Platform,
 };
-use sunrise_sdk::Event;
+use moonlight_sdk::Event;
 
 // Only guilds joined within this window of the local clock count as newly
 // joined.
 const RECENT_JOIN_MS: u64 = 120_000;
 
-#[derive(Clone, Copy, sunrise_sdk::Choice)]
+#[derive(Clone, Copy, moonlight_sdk::Choice)]
 enum MessageNotifications {
    #[choice(value = "0", label = "All messages")]
    All,
@@ -64,7 +64,7 @@ impl MessageNotifications {
    clippy::struct_excessive_bools,
    reason = "each switch setting is a bool field"
 )]
-#[derive(sunrise_sdk::Settings)]
+#[derive(moonlight_sdk::Settings)]
 struct Options {
    #[setting(
       key = "guild",
@@ -121,7 +121,7 @@ struct Options {
    clippy::struct_excessive_bools,
    reason = "matches Discord's user guild settings PATCH payload"
 )]
-#[derive(sunrise_sdk::ToJson)]
+#[derive(moonlight_sdk::ToJson)]
 struct GuildSettingsPatch {
    muted:                 bool,
    suppress_everyone:     bool,
@@ -133,7 +133,7 @@ struct GuildSettingsPatch {
    message_notifications: Option<u8>,
 }
 
-#[derive(Clone, Copy, sunrise_sdk::Tag)]
+#[derive(Clone, Copy, moonlight_sdk::Tag)]
 enum Hook {
    Ready,
    GuildCreate,
@@ -401,7 +401,7 @@ async fn apply_guild_settings(guild_id: u64, expected_account: Option<u64>) -> b
 
 struct NewGuildSettings;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    tags: Hook,
    settings: Options,
    grants: [gateway, discord_write],

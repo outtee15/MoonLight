@@ -3,8 +3,8 @@ use std::cell::{
    RefCell,
 };
 
-use exports::sunrise::plugin::ui_handler;
-use sunrise::plugin::{
+use exports::moonlight::plugin::ui_handler;
+use moonlight::plugin::{
    discord_write::mark_read,
    log::{
       Level,
@@ -24,9 +24,9 @@ use sunrise::plugin::{
       toast,
    },
 };
-use sunrise_sdk::Slot;
+use moonlight_sdk::Slot;
 
-#[derive(sunrise_sdk::Settings)]
+#[derive(moonlight_sdk::Settings)]
 struct Options {
    #[setting(
       key = "includeMuted",
@@ -179,7 +179,7 @@ async fn read_all() -> Result<(), String> {
 
 struct ReadAll;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    platform: "desktop",
    grants: [discord_write, gateway],
    settings: Options,
@@ -220,7 +220,7 @@ impl Plugin for ReadAll {
       });
    }
 
-   async fn ui_event(_tag: u32, event: ui_handler::Event, _place: sunrise::plugin::types::Place) {
+   async fn ui_event(_tag: u32, event: ui_handler::Event, _place: moonlight::plugin::types::Place) {
       if !matches!(event, ui_handler::Event::Press) || BUSY.replace(true) {
          return;
       }

@@ -1,7 +1,7 @@
 //! Desktop UI host primitives for Phoenix (Windows / macOS / Linux).
 //!
 //! Desktop Phoenix renders natively in Rust with GPUI rather than Android's
-//! serialized UI-op bridge (`sunrise-ui-mobile`). This crate owns the
+//! serialized UI-op bridge (`moonlight-ui-mobile`). This crate owns the
 //! desktop-side UI interactions: clipboard, opening URLs, the system tray,
 //! native notifications, and the `DevTools` page served over localhost.
 //!
@@ -139,7 +139,7 @@ impl TrayAction {
          Self::CopyUrl => {
             let url = (config.devtools_url)();
             if copy(&url).is_ok() {
-               Os::notify("Sunrise", &format!("Copied {url}"));
+               Os::notify("MoonLight", &format!("Copied {url}"));
             }
          },
          Self::OpenPlugins => {
@@ -153,7 +153,7 @@ impl TrayAction {
 }
 
 /// What the OS's notifications can show beyond a title and body. Whatever is
-/// missing falls back to Sunrise's own pages.
+/// missing falls back to MoonLight's own pages.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct NotifyCaps {
    /// Buttons, whose presses reach [`set_notification_handler`]'s handler.
@@ -262,8 +262,8 @@ trait DesktopHost {
       false
    }
 
-   /// The installed Sunrise launcher that starts Discord with the loader:
-   /// `sunrise.exe`, the Linux `sunrise` script, or `Sunrise.app`.
+   /// The installed MoonLight launcher that starts Discord with the loader:
+   /// `moonlight.exe`, the Linux `moonlight` script, or `MoonLight.app`.
    fn launcher() -> Option<PathBuf> {
       None
    }
@@ -303,7 +303,7 @@ pub fn start_tray(config: TrayConfig) {
    Os::start_tray();
 }
 
-/// The `DevTools` shortcut as Sunrise's pages name it: Command on macOS, where
+/// The `DevTools` shortcut as MoonLight's pages name it: Command on macOS, where
 /// Control-Shift-X would be out of place, Control elsewhere.
 pub const DEVTOOLS_SHORTCUT: &str = if cfg!(target_os = "macos") {
    "Cmd+Shift+X"
@@ -350,7 +350,7 @@ pub fn f1_taken() -> bool {
    TAKE_F1.load(Ordering::Relaxed)
 }
 
-/// Opens the Sunrise `DevTools` / Runtime Console in the default browser
+/// Opens the MoonLight `DevTools` / Runtime Console in the default browser
 /// ([`DEVTOOLS_SHORTCUT`] while Discord Phoenix is focused).
 pub fn open_devtools() {
    if let Some(config) = config() {
@@ -380,17 +380,17 @@ pub struct Pick {
 
 impl Pick {
    pub const PLUGIN: Self = Self {
-      title:      "Install Sunrise Plugin (.js, .wasm)",
-      label:      "Sunrise Plugins",
+      title:      "Install MoonLight Plugin (.js, .wasm)",
+      label:      "MoonLight Plugins",
       extensions: &["js", "wasm"],
    };
    pub const THEME: Self = Self {
-      title:      "Import Sunrise Theme (.css, .json)",
+      title:      "Import MoonLight Theme (.css, .json)",
       label:      "Themes",
       extensions: &["css", "json"],
    };
    pub const PLUGIN_LIST: Self = Self {
-      title:      "Import Sunrise Plugin List (.json)",
+      title:      "Import MoonLight Plugin List (.json)",
       label:      "Plugin Lists",
       extensions: &["json"],
    };
@@ -508,23 +508,23 @@ pub fn confirm(title: &str, body: &str) -> bool {
    Os::confirm(title, body)
 }
 
-/// The installed Sunrise launcher, when there is one.
+/// The installed MoonLight launcher, when there is one.
 #[must_use]
 pub fn launcher() -> Option<PathBuf> {
    Os::launcher()
 }
 
-/// Adds or removes the OS entry that starts Sunrise's launcher at login.
+/// Adds or removes the OS entry that starts MoonLight's launcher at login.
 pub fn set_autostart(mode: Autostart) -> Result<(), Error> {
    Os::set_autostart(mode)
 }
 
-/// Makes `discord://` links open Discord with Sunrise.
+/// Makes `discord://` links open Discord with MoonLight.
 pub fn claim_links() -> Result<(), Error> {
    Os::claim_links()
 }
 
-/// Makes Discord's own "open on startup" switch start Discord with Sunrise.
+/// Makes Discord's own "open on startup" switch start Discord with MoonLight.
 pub fn claim_startup() -> Result<(), Error> {
    Os::claim_startup()
 }
@@ -547,7 +547,7 @@ fn pressed(tag: &str, button: &str) {
    if let Some(&handler) = NOTIFICATION_HANDLER.get() {
       let (tag, button) = (tag.to_owned(), button.to_owned());
       let _ = std::thread::Builder::new()
-         .name("sunrise-notification".to_owned())
+         .name("moonlight-notification".to_owned())
          .spawn(move || handler(&tag, &button));
    }
 }
@@ -576,7 +576,7 @@ pub fn progress(progress: &Progress<'_>) -> bool {
 pub fn toast(message: &str) {
    log::info!("[toast] {message}");
    if !in_app(message, None) {
-      Os::notify("Sunrise", message);
+      Os::notify("MoonLight", message);
    }
 }
 
@@ -592,7 +592,7 @@ pub fn notify(title: &str, body: Option<&str>) {
       _ => {
          log::info!("[notify] {title}");
          if !in_app(title, None) {
-            Os::notify("Sunrise", title);
+            Os::notify("MoonLight", title);
          }
       },
    }
@@ -620,7 +620,7 @@ mod tests {
 
    #[test]
    fn dashboard_html_is_embedded() {
-      assert!(DASHBOARD_HTML.contains("<title>Sunrise"));
+      assert!(DASHBOARD_HTML.contains("<title>MoonLight"));
       assert!(DASHBOARD_HTML.contains("/eval"));
       assert!(DASHBOARD_HTML.contains("/logs"));
    }

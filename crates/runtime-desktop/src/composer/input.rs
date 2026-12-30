@@ -23,12 +23,12 @@ use std::{
    time::Duration,
 };
 
-use sunrise_hook::image::Image;
-use sunrise_runtime::{
+use moonlight_hook::image::Image;
+use moonlight_runtime::{
    Platform,
    UiRefusal,
 };
-use sunrise_sigs::locate::gpui::composer_input::{
+use moonlight_sigs::locate::gpui::composer_input::{
    ComposerInput,
    Insert,
 };

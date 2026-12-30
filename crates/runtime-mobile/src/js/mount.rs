@@ -1,6 +1,6 @@
-//! `sunrise.ui.mount`, subtrees plugins build and attach to the view tree.
+//! `moonlight.ui.mount`, subtrees plugins build and attach to the view tree.
 
-use sunrise_runtime::js::Engine;
+use moonlight_runtime::js::Engine;
 use rquickjs::{
    CatchResultExt,
    Ctx,
@@ -230,25 +230,25 @@ pub fn parse_mount_node<'js>(
          // Automatically wire `on: ["press"]` if the caller didn't add it
          // manually.
          let has_press = props.iter().any(|(k, v)| {
-            *k == sunrise_ui_mobile::Prop::ON
-               && matches!(v, sunrise_wire::Value::Arr(arr) if arr.iter().any(|x| x.as_str() == Some("press")))
+            *k == moonlight_ui_mobile::Prop::ON
+               && matches!(v, moonlight_wire::Value::Arr(arr) if arr.iter().any(|x| x.as_str() == Some("press")))
          });
          if !has_press {
             let mut on = props
                .iter()
-               .find(|(k, _)| *k == sunrise_ui_mobile::Prop::ON)
+               .find(|(k, _)| *k == moonlight_ui_mobile::Prop::ON)
                .and_then(|(_, v)| {
                   match v {
-                     sunrise_wire::Value::Arr(arr) => Some(arr.clone()),
+                     moonlight_wire::Value::Arr(arr) => Some(arr.clone()),
                      _ => None,
                   }
                })
                .unwrap_or_default();
-            on.push(sunrise_wire::Value::Str("press".to_owned()));
-            sunrise_ui_mobile::set_prop(
+            on.push(moonlight_wire::Value::Str("press".to_owned()));
+            moonlight_ui_mobile::set_prop(
                &mut props,
-               sunrise_ui_mobile::Prop::ON,
-               Some(sunrise_wire::Value::Arr(on)),
+               moonlight_ui_mobile::Prop::ON,
+               Some(moonlight_wire::Value::Arr(on)),
             );
          }
          idx

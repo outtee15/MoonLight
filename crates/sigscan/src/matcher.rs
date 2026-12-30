@@ -29,11 +29,11 @@ use misstep::{
    Report,
    ResultExt,
 };
-use sunrise_hook::{
+use moonlight_hook::{
    arm64,
    x86,
 };
-use sunrise_sigs::{
+use moonlight_sigs::{
    index::{
       Index,
       Isa,

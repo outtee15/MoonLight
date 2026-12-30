@@ -1,5 +1,5 @@
-//! The desktop share of the `phoenix` object: `sunrise.ui` and message
-//! accessories, and `sunrise.native` for the console.
+//! The desktop share of the `phoenix` object: `moonlight.ui` and message
+//! accessories, and `moonlight.native` for the console.
 
 pub mod commands;
 pub mod fonts;
@@ -12,7 +12,7 @@ use std::{
    collections::HashMap,
 };
 
-use sunrise_runtime::ShortcutSpec as Shortcut;
+use moonlight_runtime::ShortcutSpec as Shortcut;
 use rquickjs::{
    Ctx,
    Function,
@@ -53,7 +53,7 @@ pub struct PanelHandlers<'js> {
    pub on_minimize: Option<Function<'js>>,
 }
 
-/// The `sunrise.ui.openPage` page on screen and the plugin that opened it,
+/// The `moonlight.ui.openPage` page on screen and the plugin that opened it,
 /// which unloading that plugin closes.
 pub struct OpenPage {
    pub plugin: String,
@@ -97,19 +97,19 @@ pub struct HeaderPress<'js> {
 /// next to the core's registry.
 #[derive(Default)]
 pub struct Desktop<'js> {
-   /// `sunrise.ui.addMessageAccessory` callbacks.
+   /// `moonlight.ui.addMessageAccessory` callbacks.
    pub accessories:      RefCell<Vec<DesktopAccessory<'js>>>,
-   /// `sunrise.ui.addMemberDecoration` callbacks.
+   /// `moonlight.ui.addMemberDecoration` callbacks.
    pub members:          RefCell<Vec<DesktopMember<'js>>>,
-   /// `sunrise.ui.addMessageHeaderDecoration` callbacks.
+   /// `moonlight.ui.addMessageHeaderDecoration` callbacks.
    pub headers:          RefCell<Vec<DesktopMember<'js>>>,
-   /// `sunrise.ui.addServerTooltip` callbacks.
+   /// `moonlight.ui.addServerTooltip` callbacks.
    pub server_tooltips:  RefCell<Vec<DesktopMember<'js>>>,
-   /// `sunrise.ui.addChannelDecoration` callbacks.
+   /// `moonlight.ui.addChannelDecoration` callbacks.
    pub channels:         RefCell<Vec<DesktopMember<'js>>>,
-   /// `sunrise.ui.addMessageAction` callbacks.
+   /// `moonlight.ui.addMessageAction` callbacks.
    pub actions:          RefCell<Vec<DesktopAction<'js>>>,
-   /// Active `sunrise.ui.openPage` button callbacks, keyed by button ID.
+   /// Active `moonlight.ui.openPage` button callbacks, keyed by button ID.
    pub page_buttons:     RefCell<HashMap<u64, (u64, String, Function<'js>)>>,
    /// The handler of a page's or floating panel's track, switch, field or
    /// select, keyed by page and place so a drag or keystroke keeps one
@@ -120,34 +120,34 @@ pub struct Desktop<'js> {
    /// older row runs nothing. Apart from `page_controls`, since a header is
    /// replaced on its own.
    pub panel_headers:    RefCell<HashMap<(u64, usize), HeaderPress<'js>>>,
-   /// `sunrise.ui.notify` `onPress` callbacks, keyed by banner ID.
+   /// `moonlight.ui.notify` `onPress` callbacks, keyed by banner ID.
    pub notices:          RefCell<HashMap<u64, (String, Function<'js>)>>,
-   /// `sunrise.ui.showFloatingPanel` panels, keyed by floating panel id.
+   /// `moonlight.ui.showFloatingPanel` panels, keyed by floating panel id.
    pub floating_panels:  RefCell<HashMap<u64, PanelHandlers<'js>>>,
-   /// The newest `sunrise.ui.openPage` page: a page replaces the one before.
+   /// The newest `moonlight.ui.openPage` page: a page replaces the one before.
    pub open_page:        RefCell<Option<OpenPage>>,
-   /// `sunrise.messages.onEmojiPick` handlers by id and plugin. Desktop has
+   /// `moonlight.messages.onEmojiPick` handlers by id and plugin. Desktop has
    /// no picker presses to give them, only the unlock they turn on.
    pub emoji_pickers:    RefCell<Vec<(u64, String)>>,
-   /// `sunrise.messages.onStickerPick` handlers by id and plugin.
+   /// `moonlight.messages.onStickerPick` handlers by id and plugin.
    pub sticker_pickers:  RefCell<Vec<(u64, String, Function<'js>)>>,
-   /// `sunrise.ui.onEvent("rowDoubleTap")` handlers by id and plugin.
+   /// `moonlight.ui.onEvent("rowDoubleTap")` handlers by id and plugin.
    pub double_taps:      RefCell<Vec<(u64, String, Function<'js>)>>,
-   /// `sunrise.ui.onEvent("rowClick")` handlers by id and plugin.
+   /// `moonlight.ui.onEvent("rowClick")` handlers by id and plugin.
    pub row_clicks:       RefCell<Vec<(u64, String, Function<'js>)>>,
-   /// `sunrise.ui.addHeaderButton` handlers by id and plugin.
+   /// `moonlight.ui.addHeaderButton` handlers by id and plugin.
    pub header_buttons:   RefCell<Vec<(u64, String, Function<'js>)>>,
-   /// `sunrise.ui.addComposerButton` presses by id and plugin.
+   /// `moonlight.ui.addComposerButton` presses by id and plugin.
    pub composer_buttons: RefCell<Vec<(u64, String, Function<'js>)>>,
-   /// `sunrise.ui.addServerListButton` presses by id and plugin.
+   /// `moonlight.ui.addServerListButton` presses by id and plugin.
    pub rail_buttons:     RefCell<Vec<(u64, String, Function<'js>)>>,
-   /// `sunrise.ui.addShortcut` handlers by id and plugin.
+   /// `moonlight.ui.addShortcut` handlers by id and plugin.
    pub shortcuts:        RefCell<Vec<(u64, String, Shortcut, Function<'js>)>>,
-   /// `sunrise.ui.addUserPanel` panels by id and plugin.
+   /// `moonlight.ui.addUserPanel` panels by id and plugin.
    pub user_panels:      RefCell<Vec<(u64, String)>>,
    /// The presses of those panels' buttons.
    pub user_panel_buttons: RefCell<Vec<ui::UserPanelPress<'js>>>,
-   /// `sunrise.commands.register` commands by lowercase name.
+   /// `moonlight.commands.register` commands by lowercase name.
    pub commands:         RefCell<HashMap<String, Registered<'js>>>,
 }
 

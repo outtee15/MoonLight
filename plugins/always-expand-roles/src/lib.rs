@@ -1,6 +1,6 @@
 use std::cell::RefCell;
 
-use sunrise::plugin::{
+use moonlight::plugin::{
    log::{
       Level,
       write,
@@ -10,7 +10,7 @@ use sunrise::plugin::{
       take,
    },
 };
-use sunrise_sdk::Tweak;
+use moonlight_sdk::Tweak;
 
 // Like Vencord's AlwaysExpandRoles. A profile popout draws its roles collapsed under a
 // "View All Roles" toggle, and the tweak draws every role with no toggle.
@@ -21,7 +21,7 @@ thread_local! {
 
 struct AlwaysExpandRoles;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    platform: "desktop",
    grants: [],
    description: "Always expands the role list in profile popouts (Desktop)",

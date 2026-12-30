@@ -196,7 +196,7 @@ pub fn gist(url: &str, id: &str, anchor: Option<&str>) -> Result<(String, String
          "Accept".to_owned(),
          "application/vnd.github+json".to_owned(),
       ),
-      ("User-Agent".to_owned(), "sunrise".to_owned()),
+      ("User-Agent".to_owned(), "moonlight".to_owned()),
    ])?;
    let gist = serde_json::from_slice::<Gist>(&body).map_err(|_| bad_url(url))?;
    let mut scripts = gist
@@ -450,13 +450,13 @@ mod tests {
          refused("[\n  { \"name\": \"clear-urls\" }\n]"),
          Error::PluginData { .. }
       ));
-      assert!(check("c", "{ sunrise.log('a block'); }").is_ok());
+      assert!(check("c", "{ moonlight.log('a block'); }").is_ok());
       assert!(matches!(
          refused("import { x } from \"./x\";\nx();"),
          Error::PluginModule { .. }
       ));
       assert!(matches!(
-         refused("sunrise.log(("),
+         refused("moonlight.log(("),
          Error::PluginSyntax { .. }
       ));
    }

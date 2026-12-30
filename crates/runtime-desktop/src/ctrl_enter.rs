@@ -19,8 +19,8 @@ use std::{
    },
 };
 
-use sunrise_hook::image::Image;
-use sunrise_sigs::locate::gpui::composer_input::{
+use moonlight_hook::image::Image;
+use moonlight_sigs::locate::gpui::composer_input::{
    ObserverArgs,
    RichTextFocus,
 };

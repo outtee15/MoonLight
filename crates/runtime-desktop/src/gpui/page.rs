@@ -1,10 +1,10 @@
-//! The Sunrise page shell: the content column, the hero card, the tab bar,
+//! The MoonLight page shell: the content column, the hero card, the tab bar,
 //! and the plugins tab's toolbar.
 
 use std::ffi::c_void;
 
-use sunrise_runtime::PluginInfo;
-#[cfg(not(windows))] use sunrise_runtime::update;
+use moonlight_runtime::PluginInfo;
+#[cfg(not(windows))] use moonlight_runtime::update;
 
 use super::{
    Action,
@@ -69,7 +69,7 @@ pub(super) fn render(
    b.write_any(page, sret);
 }
 
-/// The one card above every tab: which Sunrise this is, what state it is in,
+/// The one card above every tab: which MoonLight this is, what state it is in,
 /// and the two actions that matter everywhere.
 fn hero(b: &Builder, all: &[PluginInfo]) -> RawDiv {
    let total = all.len();
@@ -84,23 +84,23 @@ fn hero(b: &Builder, all: &[PluginInfo]) -> RawDiv {
    let mut top = b.h_row(16.0, true);
    let mut names = b.v_stack(4.0);
    // The styled lines need optional symbols; a build without them still names
-   // Sunrise and its version through the required text block.
+   // MoonLight and its version through the required text block.
    match (
-      b.text_line_weighted("Sunrise", b.theme.text, 24.0, Some(600.0)),
+      b.text_line_weighted("MoonLight", b.theme.text, 24.0, Some(600.0)),
       b.text_line(&counts, b.theme.muted, 14.0),
    ) {
       (Some(title), Some(sub)) => {
          names = b.push_div(names, title);
          names = b.push_div(names, sub);
       },
-      _ => names = b.push_div(names, b.text_block("Sunrise", &counts)),
+      _ => names = b.push_div(names, b.text_block("MoonLight", &counts)),
    }
    top = b.push_div(top, names);
 
    let mut actions = b.h_row(8.0, false);
    actions = b.push_button(
       actions,
-      "sunrise-header-reload",
+      "moonlight-header-reload",
       "Reload All",
       BtnVariant::Secondary,
       BtnSize::Medium,
@@ -108,7 +108,7 @@ fn hero(b: &Builder, all: &[PluginInfo]) -> RawDiv {
    );
    actions = b.push_button(
       actions,
-      "sunrise-header-devtools",
+      "moonlight-header-devtools",
       "DevTools",
       BtnVariant::Secondary,
       BtnSize::Medium,
@@ -163,7 +163,7 @@ fn hero(b: &Builder, all: &[PluginInfo]) -> RawDiv {
    b.push_div(hero, chips)
 }
 
-/// The tab row shown when the native sidebar cannot host Sunrise's pages.
+/// The tab row shown when the native sidebar cannot host MoonLight's pages.
 fn tabs(b: &Builder, ui: &UiState) -> RawDiv {
    let mut bar = b.h_row(8.0, false);
    for tab in Tab::ALL.into_iter().filter(|tab| tab.shown()) {
@@ -227,7 +227,7 @@ pub(super) fn toolbar(
    ));
    if b.sym.div_push_any.is_some()
       && let Some(mut select) = native_select(
-         "sunrise-plugin-filter",
+         "moonlight-plugin-filter",
          &names,
          chosen,
          &raw const SELECT_FN_VTBL,

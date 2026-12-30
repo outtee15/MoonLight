@@ -25,8 +25,8 @@ use std::{
    },
 };
 
-#[cfg(not(windows))] use sunrise_runtime::update;
-use sunrise_sigs::{
+#[cfg(not(windows))] use moonlight_runtime::update;
+use moonlight_sigs::{
    layout,
    locate::{
       self,
@@ -549,7 +549,7 @@ impl Tab {
 
    pub(crate) const fn title(self) -> &'static str {
       match self {
-         Self::General => "Sunrise",
+         Self::General => "MoonLight",
          Self::Plugins => "Plugins",
          Self::Themes => "Themes",
          Self::Updater => "Updater",
@@ -568,10 +568,10 @@ impl Tab {
 
    pub(crate) const fn id(self) -> &'static str {
       match self {
-         Self::General => "sunrise-settings",
-         Self::Plugins => "sunrise-plugins",
-         Self::Themes => "sunrise-themes",
-         Self::Updater => "sunrise-updater",
+         Self::General => "moonlight-settings",
+         Self::Plugins => "moonlight-plugins",
+         Self::Themes => "moonlight-themes",
+         Self::Updater => "moonlight-updater",
       }
    }
 }
@@ -624,9 +624,9 @@ static UI_STATE: LazyLock<Mutex<UiState>> = LazyLock::new(|| Mutex::new(UiState:
 
 /// Turns every plugin this platform can run on or off.
 fn set_all_plugins(on: bool) {
-   for plugin in sunrise_runtime::plugins() {
+   for plugin in moonlight_runtime::plugins() {
       if plugin.state.supported() && plugin.state.is_on() != on {
-         sunrise_runtime::set_enabled(&plugin.name, on);
+         moonlight_runtime::set_enabled(&plugin.name, on);
       }
    }
    crate::modal::force_redraw();
@@ -652,7 +652,7 @@ enum Action {
    InstallRelease,
    #[cfg(not(windows))]
    ApplyUpdates,
-   RestartSunrise,
+   RestartMoonLight,
    RestartWithoutPlugins,
    #[cfg(any(windows, target_os = "linux"))]
    DiscordUpdate(DiscordStep),
@@ -734,14 +734,14 @@ unsafe fn switch_callback(
          return;
       };
       match action {
-         Action::ToggleStaff => sunrise_runtime::set_staff_enabled(on),
+         Action::ToggleStaff => moonlight_runtime::set_staff_enabled(on),
          Action::ToggleDeveloperMode => {
             if on {
                general::confirm_developer_mode();
             } else {
                crate::config::update(|config| config.developer_mode = false);
                std::thread::spawn(crate::config::save_or_report);
-               log::info!("sunrise developer mode disabled");
+               log::info!("moonlight developer mode disabled");
             }
             crate::settings::refresh();
          },
@@ -755,14 +755,14 @@ unsafe fn switch_callback(
          },
          Action::SetPrerelease => {
             crate::channel_gate::request(if on {
-               sunrise_runtime::update::Channel::Prerelease
+               moonlight_runtime::update::Channel::Prerelease
             } else {
-               sunrise_runtime::update::Channel::Stable
+               moonlight_runtime::update::Channel::Stable
             });
             // Redrawn either way, so a held-back switch shows off again.
             crate::settings::refresh();
          },
-         Action::TogglePlugin(name) => sunrise_runtime::set_enabled(&name, on),
+         Action::TogglePlugin(name) => moonlight_runtime::set_enabled(&name, on),
          Action::ToggleTheme(file) => themes::toggle(file, on),
          _ => {},
       }
@@ -831,9 +831,9 @@ fn run(action: Action, window: *mut c_void, app: *mut c_void) {
             ui.filter_open = !ui.filter_open;
          },
          Action::OpenPlugin(name) => plugin_page::open(&name, window, app),
-         Action::ReloadAll => sunrise_runtime::reload_all(),
+         Action::ReloadAll => moonlight_runtime::reload_all(),
          Action::SetAllPlugins(on) => set_all_plugins(on),
-         Action::OpenDevTools => sunrise_ui_desktop::open_devtools(),
+         Action::OpenDevTools => moonlight_ui_desktop::open_devtools(),
          Action::ChannelStep(ChannelStep::Download) => crate::channel_gate::download(),
          Action::ChannelStep(ChannelStep::Cancel) => crate::channel_gate::cancel(),
          #[cfg(windows)]
@@ -844,7 +844,7 @@ fn run(action: Action, window: *mut c_void, app: *mut c_void) {
          Action::CheckUpdates => update::check_now(),
          #[cfg(not(windows))]
          Action::ApplyUpdates => update::apply(),
-         Action::RestartSunrise => crate::restart_after_update(),
+         Action::RestartMoonLight => crate::restart_after_update(),
          // Restarting exits the process, so it runs off Discord's UI thread.
          Action::RestartWithoutPlugins => {
             std::thread::spawn(crate::safe_mode::restart_without_plugins);
@@ -852,8 +852,8 @@ fn run(action: Action, window: *mut c_void, app: *mut c_void) {
          #[cfg(any(windows, target_os = "linux"))]
          Action::DiscordUpdate(step) => general::run_discord_step(step),
          Action::EditPluginCode(name) => {
-            let Some(source) = sunrise_runtime::source(&name) else {
-               sunrise_ui_desktop::toast(&format!("Could not read source for {name}"));
+            let Some(source) = moonlight_runtime::source(&name) else {
+               moonlight_ui_desktop::toast(&format!("Could not read source for {name}"));
                return;
             };
             crate::modal::open_code_editor(name, source);
@@ -863,18 +863,18 @@ fn run(action: Action, window: *mut c_void, app: *mut c_void) {
          },
          Action::InstallFromFile => {
             std::thread::spawn(|| {
-               let Some((file_name, bytes)) = sunrise_ui_desktop::pick_plugin_file() else {
+               let Some((file_name, bytes)) = moonlight_ui_desktop::pick_plugin_file() else {
                   return;
                };
-               match sunrise_runtime::install_file(&file_name, bytes) {
+               match moonlight_runtime::install_file(&file_name, bytes) {
                   Ok(installed) => {
-                     log::info!("sunrise settings: {installed} from {file_name}");
-                     sunrise_ui_desktop::toast(&installed.to_string());
+                     log::info!("moonlight settings: {installed} from {file_name}");
+                     moonlight_ui_desktop::toast(&installed.to_string());
                      crate::settings::refresh();
                   },
                   Err(err) => {
-                     log::warn!("sunrise settings: install file {file_name}: {err}");
-                     sunrise_ui_desktop::toast(&format!("Install failed: {err}"));
+                     log::warn!("moonlight settings: install file {file_name}: {err}");
+                     moonlight_ui_desktop::toast(&format!("Install failed: {err}"));
                   },
                }
             });
@@ -1271,7 +1271,7 @@ impl Builder {
    #[cfg(any(windows, target_os = "linux"))]
    fn progress_bar(&self, done: f32) -> RawDiv {
       const BAR_PX: f32 = 6.0;
-      let pal = crate::mana_theme::sunrise_palette();
+      let pal = crate::mana_theme::moonlight_palette();
       let track = crate::mana_theme::color_to_hsla(pal.border, Some(0.35));
       let fill = crate::mana_theme::color_to_hsla(pal.accent, None);
       let mut bar = self.raw_div();
@@ -1547,7 +1547,7 @@ impl Builder {
          s.lengths(&s.at.padding, gpui_px(6.0));
          s.lengths(&s.at.corner_radii, gpui_px(4.0));
       });
-      let path = crate::icons::path(&sunrise_runtime::IconSpec::Mana(mana.to_owned()));
+      let path = crate::icons::path(&moonlight_runtime::IconSpec::Mana(mana.to_owned()));
       if let (Some(svgs), Some(path)) = (SVG.get(), path) {
          let mut icon = svg_icon(self, svgs, path, gpui_px(20.0), color);
          self.push_any(&mut cell, &mut icon);
@@ -2080,7 +2080,7 @@ pub fn wrap_with_accessories(
    tint: Option<u32>,
 ) -> bool {
    let muted = crate::mana_theme::color_to_hsla(
-      crate::mana_theme::sunrise_palette().text_muted,
+      crate::mana_theme::moonlight_palette().text_muted,
       Some(0.85),
    );
 
@@ -2173,7 +2173,7 @@ pub fn wrap_with_accessories(
 
 /// Muted accessory text, for lines without a color of their own.
 fn accessory_muted() -> [f32; 4] {
-   crate::mana_theme::color_to_hsla(crate::mana_theme::sunrise_palette().text_muted, Some(0.85))
+   crate::mana_theme::color_to_hsla(crate::mana_theme::moonlight_palette().text_muted, Some(0.85))
 }
 
 /// One piece of an inline accessory: SVG icons when it has them and the build
@@ -2304,7 +2304,7 @@ pub fn locate_select(ix: &crate::located::LazyIndex<'_>) {
    let found = match located {
       Ok(found) => found,
       Err(err) => {
-         log::warn!("desktop gpui: {err}, selects stay Sunrise's");
+         log::warn!("desktop gpui: {err}, selects stay MoonLight's");
          return;
       },
    };
@@ -2790,7 +2790,7 @@ pub fn decorate_label(slot: *mut RawAnyElement, start: &[Piece], end: &[Piece], 
 }
 
 // ---------------------------------------------------------------------------
-// Sunrise Categorized Native GPUI Settings Page
+// MoonLight Categorized Native GPUI Settings Page
 // ---------------------------------------------------------------------------
 
 const DESKTOP_PARTIAL: &[&str] = &["hide-composer-buttons", "reviewdb"];
@@ -2803,10 +2803,10 @@ enum DesktopCompat {
 }
 
 impl DesktopCompat {
-   fn of(name: &str, platform: &sunrise_runtime::PluginPlatform) -> Self {
+   fn of(name: &str, platform: &moonlight_runtime::PluginPlatform) -> Self {
       if !platform.supported() {
          Self::Unsupported
-      } else if matches!(platform, sunrise_runtime::PluginPlatform::All)
+      } else if matches!(platform, moonlight_runtime::PluginPlatform::All)
          && DESKTOP_PARTIAL.contains(&name)
       {
          Self::Partial
@@ -2835,9 +2835,9 @@ impl DesktopCompat {
    }
 }
 
-/// Draws the Sunrise page into `sret`. `window` and `app` are the settings
+/// Draws the MoonLight page into `sret`. `window` and `app` are the settings
 /// section's, which the search box's `TextInput` is built with.
-pub fn render_sunrise_page(
+pub fn render_moonlight_page(
    sret: *mut RawAnyElement,
    window: *mut c_void,
    app: *mut c_void,
@@ -2857,7 +2857,7 @@ pub fn render_sunrise_page(
       .unwrap_or_else(PoisonError::into_inner)
       .clone();
    ui.tab = ui.tab.or_general();
-   let plugins = sunrise_runtime::plugins();
+   let plugins = moonlight_runtime::plugins();
    page::render(&b, &ui, &plugins, sret, window, app);
    true
 }
@@ -2871,7 +2871,7 @@ impl PluginFilter {
       }
    }
 
-   const fn keeps(self, plugin: &sunrise_runtime::PluginInfo) -> bool {
+   const fn keeps(self, plugin: &moonlight_runtime::PluginInfo) -> bool {
       match self {
          Self::All => true,
          Self::Enabled => plugin.state.is_on(),
@@ -2901,7 +2901,7 @@ mod tests {
 
    #[test]
    fn staged_update_covers_only_the_same_release_and_plugin_contents() {
-      let mut update = sunrise_runtime::update::Update {
+      let mut update = moonlight_runtime::update::Update {
          loader:      Some("1".to_owned()),
          loader_crcs: BTreeMap::new(),
          plugins:     vec!["example".to_owned()],

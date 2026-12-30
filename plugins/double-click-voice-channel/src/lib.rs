@@ -3,8 +3,8 @@ use std::cell::{
    RefCell,
 };
 
-use exports::sunrise::plugin::voice_join_handler::Verdict;
-use sunrise::plugin::{
+use exports::moonlight::plugin::voice_join_handler::Verdict;
+use moonlight::plugin::{
    host,
    ui::{
       Mounted,
@@ -13,7 +13,7 @@ use sunrise::plugin::{
    },
 };
 
-#[derive(sunrise_sdk::Settings)]
+#[derive(moonlight_sdk::Settings)]
 struct Options {
    #[setting(
       key = "windowMs",
@@ -39,7 +39,7 @@ thread_local! {
 
 struct DoubleClickVoiceChannel;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    platform: "desktop",
    settings: Options,
    grants: [],
@@ -47,7 +47,7 @@ struct DoubleClickVoiceChannel;
    version: "0.1.0",
    author: "BitokuSH",
    // The first loader with the WIT function this calls.
-   min_sunrise: "2026.12.11.1614",
+   min_moonlight: "2026.12.11.1614",
 )]
 impl Plugin for DoubleClickVoiceChannel {
    async fn init() -> Result<(), String> {

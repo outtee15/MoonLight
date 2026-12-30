@@ -26,13 +26,13 @@ use std::{
    time::Duration,
 };
 
-pub use sunrise_wire::names::{
+pub use moonlight_wire::names::{
    Event,
    Field,
    Method,
    Module,
 };
-use sunrise_wire::{
+use moonlight_wire::{
    DispatchEvent,
    HostCall,
    Key,
@@ -103,12 +103,12 @@ pub fn table() -> Option<&'static Table> {
 #[cfg(target_os = "android")]
 pub fn load() -> Result<(), LoadError> {
    let path = base_apk()?;
-   let names = sunrise_wire::names::all();
+   let names = moonlight_wire::names::all();
    // The loader ships inside the APK, so a stamp that still matches means the
    // same Discord and the same names.
-   let saved = sunrise_runtime::state()
+   let saved = moonlight_runtime::state()
       .map(|state| state.home.join("host-names.json"))
-      .zip(sunrise_runtime::located::stamp(&path));
+      .zip(moonlight_runtime::located::stamp(&path));
    if let Some((file, stamp)) = &saved
       && let Some((_, numbers)) = std::fs::read(file)
          .ok()
@@ -121,7 +121,7 @@ pub fn load() -> Result<(), LoadError> {
    let map = Map::open(&path).map_err(|source| LoadError::Io { path, source })?;
    let numbers = patcher::host_names(map.bytes(), &names).map_err(LoadError::Names)?;
    if let Some((file, stamp)) = saved
-      && let Err(err) = sunrise_runtime::located::save(&file, &(stamp, &numbers))
+      && let Err(err) = moonlight_runtime::located::save(&file, &(stamp, &numbers))
    {
       log::warn!("host names: could not save {}: {err}", file.display());
    }
@@ -132,9 +132,9 @@ pub fn load() -> Result<(), LoadError> {
 /// Reads the numbers from the host's name table in `PhoenixFatClient`.
 #[cfg(target_os = "ios")]
 pub fn load() -> Result<(), LoadError> {
-   let state = sunrise_runtime::state().ok_or(LoadError::NotStarted)?;
-   let names = sunrise_wire::names::all();
-   keep(&names, sunrise_sigs::ios::host_names(&state.image, &names));
+   let state = moonlight_runtime::state().ok_or(LoadError::NotStarted)?;
+   let names = moonlight_wire::names::all();
+   keep(&names, moonlight_sigs::ios::host_names(&state.image, &names));
    Ok(())
 }
 

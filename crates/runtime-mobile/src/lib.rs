@@ -30,7 +30,7 @@ mod themes;
 
 #[cfg(target_os = "ios")] pub use foundation::force_engine;
 
-pub(crate) use sunrise_runtime::highlight;
+pub(crate) use moonlight_runtime::highlight;
 
 use std::{
    ffi::c_void,
@@ -40,14 +40,14 @@ use std::{
    },
 };
 
-use sunrise_hook::image::Image;
+use moonlight_hook::image::Image;
 #[cfg(target_os = "android")]
-use sunrise_runtime::update::{
+use moonlight_runtime::update::{
    LoaderUpdates,
    Slot,
    Update,
 };
-use sunrise_runtime::{
+use moonlight_runtime::{
    ButtonSpec,
    ChoiceSpec,
    Error,
@@ -102,11 +102,11 @@ struct Mobile;
 
 /// Starts phoenix inside Phoenix's mobile client.
 pub fn start(home: PathBuf, bundled: Vec<Plugin>) -> Result<Started, Error> {
-   let image = sunrise_runtime::target()?;
+   let image = moonlight_runtime::target()?;
    #[cfg(target_os = "android")]
    gate::open(&image, &home);
-   let registry = sunrise_runtime::hook(&image)?;
-   sunrise_runtime::start_hooked(&Mobile, image, registry, home, bundled)
+   let registry = moonlight_runtime::hook(&image)?;
+   moonlight_runtime::start_hooked(&Mobile, image, registry, home, bundled)
 }
 
 /// Phoenix Unlock's green, for update banners.
@@ -124,7 +124,7 @@ impl Platform for Mobile {
       #[cfg(target_os = "android")]
       return store::query(database, sql, args);
       #[cfg(target_os = "ios")]
-      return sunrise_runtime::store::sqlite(database, sql, args);
+      return moonlight_runtime::store::sqlite(database, sql, args);
    }
 
    fn discord(
@@ -194,15 +194,15 @@ impl Platform for Mobile {
    #[cfg(target_os = "android")]
    fn before_plugins(&self, home: &Path) {
       // Still inside the loader's constructor, before the guest renders.
-      if let Some(state) = sunrise_runtime::state() {
+      if let Some(state) = moonlight_runtime::state() {
          themes::start(&state.image, home);
       }
-      sunrise_runtime::update::adopt_staged(home, &home.join("plugins"));
+      moonlight_runtime::update::adopt_staged(home, &home.join("plugins"));
    }
 
    #[cfg(target_os = "ios")]
    fn before_plugins(&self, home: &Path) {
-      if let Some(state) = sunrise_runtime::state() {
+      if let Some(state) = moonlight_runtime::state() {
          themes::start(&state.image, home);
          bridge::ios::start(&state.image);
       }
@@ -210,9 +210,9 @@ impl Platform for Mobile {
 
    fn started(&self, _first_run: bool, _plugins: &[String]) {
       // The shell is a saved setting here, so it comes back on at launch.
-      sunrise_runtime::remote::ensure_started();
+      moonlight_runtime::remote::ensure_started();
       #[cfg(target_os = "android")]
-      if let Some(state) = sunrise_runtime::state() {
+      if let Some(state) = moonlight_runtime::state() {
          loader::forget_update(&state.files_dir());
       }
       std::thread::spawn(|| {
@@ -222,14 +222,14 @@ impl Platform for Mobile {
          }
       });
       #[cfg(target_os = "android")]
-      sunrise_runtime::initial_plugins::start_downloads();
+      moonlight_runtime::initial_plugins::start_downloads();
       settings::start();
       patches::start();
       patches::commands::add_command(patches::commands::Command {
-         name:        sunrise_runtime::debug::COMMAND.to_owned(),
-         description: sunrise_runtime::debug::DESCRIPTION.to_owned(),
+         name:        moonlight_runtime::debug::COMMAND.to_owned(),
+         description: moonlight_runtime::debug::DESCRIPTION.to_owned(),
          icon:        None,
-         plugin:      "Sunrise".to_owned(),
+         plugin:      "MoonLight".to_owned(),
       });
       bridge::install(Box::new(socket::Socket));
    }
@@ -255,7 +255,7 @@ impl Platform for Mobile {
       title: &str,
       body: Option<&str>,
       sticky: bool,
-      _picture: Option<sunrise_runtime::BannerPicture<'_>>,
+      _picture: Option<moonlight_runtime::BannerPicture<'_>>,
    ) {
       patches::banners::show_banner(
          title.to_owned(),
@@ -281,8 +281,8 @@ impl Platform for Mobile {
 
    fn command_added(
       &self,
-      command: &sunrise_runtime::WasmCommand,
-   ) -> Result<(), sunrise_runtime::CommandRefusal> {
+      command: &moonlight_runtime::WasmCommand,
+   ) -> Result<(), moonlight_runtime::CommandRefusal> {
       patches::commands::add_wasm_command(command)
    }
 
@@ -292,7 +292,7 @@ impl Platform for Mobile {
 
    fn take(&self, plugin: &str, tweak: Tweak) -> Result<Holding, UiRefusal> {
       match MobileTweak::try_from(tweak)? {
-         MobileTweak::StreamCodecs(options) => sunrise_runtime::codecs::take(options),
+         MobileTweak::StreamCodecs(options) => moonlight_runtime::codecs::take(options),
          MobileTweak::NoHaptics => Ok(Holding::Tweak(bridge::disable_haptics(plugin.to_owned()))),
          MobileTweak::OpenUnloadedUsers => Ok(Holding::Tweak(patches::mentions::take())),
          #[cfg(target_arch = "aarch64")]
@@ -312,12 +312,12 @@ impl Platform for Mobile {
          Holding::Tweak(id) if favorite_media::release(id) => {},
          Holding::Tweak(id) if patches::mentions::release(id) => {},
          Holding::Tweak(id) => bridge::enable_haptics(id),
-         Holding::StreamCodecs(id) => sunrise_runtime::codecs::release(id),
+         Holding::StreamCodecs(id) => moonlight_runtime::codecs::release(id),
          Holding::Hidden(id) => patches::hidden::unhide(id),
       }
    }
 
-   fn pickers(&self, picker: sunrise_runtime::Picker, on: bool) {
+   fn pickers(&self, picker: moonlight_runtime::Picker, on: bool) {
       patches::set_wasm_picker(picker, on);
    }
 
@@ -364,26 +364,26 @@ impl Platform for Mobile {
    }
 
    #[cfg(target_os = "android")]
-   fn import_font(&self, plugin: &str) -> Result<bool, sunrise_runtime::LookError> {
-      fonts::import(plugin).map_err(sunrise_runtime::LookError::Failed)
+   fn import_font(&self, plugin: &str) -> Result<bool, moonlight_runtime::LookError> {
+      fonts::import(plugin).map_err(moonlight_runtime::LookError::Failed)
    }
 
    #[cfg(target_os = "android")]
    fn set_face(
       &self,
       plugin: &str,
-      face: sunrise_runtime::Face,
-   ) -> Result<(), sunrise_runtime::LookError> {
+      face: moonlight_runtime::Face,
+   ) -> Result<(), moonlight_runtime::LookError> {
       let face = match face {
-         sunrise_runtime::Face::Discord => return Ok(()),
-         sunrise_runtime::Face::System => fonts::Face::System,
-         sunrise_runtime::Face::Imported => fonts::Face::Imported,
+         moonlight_runtime::Face::Discord => return Ok(()),
+         moonlight_runtime::Face::System => fonts::Face::System,
+         moonlight_runtime::Face::Imported => fonts::Face::Imported,
       };
-      fonts::apply(plugin, face).map_err(sunrise_runtime::LookError::Failed)
+      fonts::apply(plugin, face).map_err(moonlight_runtime::LookError::Failed)
    }
 
-   fn restart(&self) -> Result<(), sunrise_runtime::LookError> {
-      themes::restart().map_err(sunrise_runtime::LookError::Failed)
+   fn restart(&self) -> Result<(), moonlight_runtime::LookError> {
+      themes::restart().map_err(moonlight_runtime::LookError::Failed)
    }
 
    fn copy(&self, text: &str) -> Result<(), UiRefusal> {
@@ -428,7 +428,7 @@ impl Platform for Mobile {
                },
             );
             banners::show_banner(
-               "Sunrise update available".to_owned(),
+               "MoonLight update available".to_owned(),
                Some(body),
                Some("res://ic_mana_puzzle_piece_retry".to_owned()),
                Some(ACCENT),
@@ -451,7 +451,7 @@ impl Platform for Mobile {
 
    #[cfg(target_os = "android")]
    fn loader_updates(&self) -> LoaderUpdates {
-      if loader::sunrise_signed() {
+      if loader::moonlight_signed() {
          LoaderUpdates::InApp
       } else {
          LoaderUpdates::ByHand
@@ -509,7 +509,7 @@ impl Platform for Mobile {
             ),
             (
                "Signed",
-               if loader::sunrise_signed() { "Sunrise" } else { "another key" }.to_owned(),
+               if loader::moonlight_signed() { "MoonLight" } else { "another key" }.to_owned(),
             ),
          ]
       }

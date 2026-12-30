@@ -23,12 +23,12 @@ use std::{
    },
 };
 
-use sunrise_hook::image::Image;
-use sunrise_runtime::gateway::{
+use moonlight_hook::image::Image;
+use moonlight_runtime::gateway::{
    ObserverAction,
    observer_action,
 };
-use sunrise_sigs::locate::gateway::{
+use moonlight_sigs::locate::gateway::{
    self,
    ON_DISPATCH_SLOT,
 };

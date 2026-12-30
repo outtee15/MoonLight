@@ -6,7 +6,7 @@ use std::{
    },
 };
 
-use sunrise::plugin::{
+use moonlight::plugin::{
    gateway::{
       Filter,
       Payload,
@@ -22,12 +22,12 @@ use sunrise::plugin::{
       decorate,
    },
 };
-use sunrise_sdk::{
+use moonlight_sdk::{
    Decoration,
    Event,
 };
 
-#[derive(sunrise_sdk::Settings)]
+#[derive(moonlight_sdk::Settings)]
 struct Options {
    #[setting(
       key = "threshold",
@@ -45,7 +45,7 @@ struct Options {
    show_bots: bool,
 }
 
-#[derive(Clone, Copy, sunrise_sdk::Tag)]
+#[derive(Clone, Copy, moonlight_sdk::Tag)]
 enum Hook {
    Created,
    /// A clock colored by the delay.
@@ -114,7 +114,7 @@ fn color(delay: u64) -> u32 {
 
 struct MessageLatency;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    settings: Options,
    grants: [gateway],
    description: "Marks messages that took long to send with a clock in their header",

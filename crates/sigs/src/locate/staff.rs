@@ -19,7 +19,7 @@ use std::{
    fmt,
 };
 
-use sunrise_hook::arm64::Insn;
+use moonlight_hook::arm64::Insn;
 
 use crate::{
    Found,

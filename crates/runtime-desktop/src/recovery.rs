@@ -1,6 +1,6 @@
 //! When a critical patch failed, Discord most likely updated past this
-//! Sunrise. This asks, through native dialogs that need none of the patches,
-//! whether to fetch a newer Sunrise, installs its loader over the running one
+//! MoonLight. This asks, through native dialogs that need none of the patches,
+//! whether to fetch a newer MoonLight, installs its loader over the running one
 //! and restarts Discord through the launcher.
 //!
 //! It also brings the installed launcher up to the site's, for installs from
@@ -19,19 +19,19 @@ use std::{
    },
 };
 
-use sunrise_runtime::update::{
+use moonlight_runtime::update::{
    self,
    Update,
    VERSION,
 };
-use sunrise_ui_desktop::{
+use moonlight_ui_desktop::{
    alert,
    confirm,
 };
 
 use crate::managed;
 
-const TITLE: &str = "Sunrise - Patch Error";
+const TITLE: &str = "MoonLight - Patch Error";
 
 static RUNNING: AtomicBool = AtomicBool::new(false);
 
@@ -41,7 +41,7 @@ pub fn start() {
       return;
    }
    let _ = std::thread::Builder::new()
-      .name("sunrise-recovery".to_owned())
+      .name("moonlight-recovery".to_owned())
       .spawn(run);
 }
 
@@ -65,16 +65,16 @@ fn run() {
       alert(
          TITLE,
          &format!(
-            "Sunrise {VERSION} could not patch this Discord build:\n\n{failed}\n\nThis is a \
-             development build{from}, which Sunrise does not update. Build a newer one, or start \
-             Discord through the installed Sunrise launcher."
+            "MoonLight {VERSION} could not patch this Discord build:\n\n{failed}\n\nThis is a \
+             development build{from}, which MoonLight does not update. Build a newer one, or start \
+             Discord through the installed MoonLight launcher."
          ),
       );
       return;
    }
    let asked = format!(
-      "Sunrise {VERSION} could not patch this Discord build:\n\n{failed}\n\nDiscord most likely \
-       updated before Sunrise did. Check for a Sunrise update and install it now?"
+      "MoonLight {VERSION} could not patch this Discord build:\n\n{failed}\n\nDiscord most likely \
+       updated before MoonLight did. Check for a MoonLight update and install it now?"
    );
    if !confirm(TITLE, &asked) {
       log::info!("recovery: update declined");
@@ -86,7 +86,7 @@ fn run() {
          alert(
             TITLE,
             &format!(
-               "The update check failed: {err}\n\nTry again later from the Sunrise tray menu."
+               "The update check failed: {err}\n\nTry again later from the MoonLight tray menu."
             ),
          );
          return;
@@ -97,8 +97,8 @@ fn run() {
       alert(
          TITLE,
          &format!(
-            "Sunrise {VERSION} is already the latest release. Discord likely updated before a \
-             Sunrise build for it shipped.\n\nUntil one does, start Sunrise in access-gate-only \
+            "MoonLight {VERSION} is already the latest release. Discord likely updated before a \
+             MoonLight build for it shipped.\n\nUntil one does, start MoonLight in access-gate-only \
              mode (--gate-only) to use Discord without plugins, or wait for an update."
          ),
       );
@@ -108,7 +108,7 @@ fn run() {
       log::error!("recovery: {err}");
       alert(
          TITLE,
-         &format!("Installing Sunrise {version} failed: {err}"),
+         &format!("Installing MoonLight {version} failed: {err}"),
       );
       return;
    }
@@ -122,13 +122,13 @@ fn run() {
    // An old Windows launcher ignores `--wait-pid` and would find this
    // Discord still running.
    refresh_launcher();
-   log::info!("recovery: installed Sunrise {version}, restarting");
+   log::info!("recovery: installed MoonLight {version}, restarting");
    if let Err(err) = restart() {
       alert(
          TITLE,
          &format!(
-            "Sunrise updated to {version}, but Discord could not be restarted ({err}). Quit \
-             Discord and open Sunrise again."
+            "MoonLight updated to {version}, but Discord could not be restarted ({err}). Quit \
+             Discord and open MoonLight again."
          ),
       );
    }
@@ -137,7 +137,7 @@ fn run() {
 /// Spawns the launcher to start Discord again once this process exits, then
 /// exits. Returns only when it could not.
 pub fn restart() -> Result<(), String> {
-   let launcher = sunrise_ui_desktop::launcher().ok_or("the Sunrise launcher is not installed")?;
+   let launcher = moonlight_ui_desktop::launcher().ok_or("the MoonLight launcher is not installed")?;
    spawn_after_exit(&launcher, std::process::id())
       .map_err(|err| format!("{}: {err}", launcher.display()))?;
    std::process::exit(0);
@@ -206,19 +206,19 @@ pub fn update_launcher(crcs: &BTreeMap<String, u32>) -> Result<bool, String> {
    let home = loader
       .parent()
       .ok_or("the loader path has no parent directory")?;
-   let launcher = sunrise_ui_desktop::launcher().ok_or("the Sunrise launcher is not installed")?;
+   let launcher = moonlight_ui_desktop::launcher().ok_or("the MoonLight launcher is not installed")?;
    let _one = ONE.lock().unwrap_or_else(PoisonError::into_inner);
    replace_launcher(home, &launcher, expected)
 }
 
 #[cfg(all(windows, target_arch = "x86_64"))]
-const LAUNCHER: &str = "sunrise-windows-x86_64.exe";
+const LAUNCHER: &str = "moonlight-windows-x86_64.exe";
 #[cfg(all(windows, target_arch = "aarch64"))]
-const LAUNCHER: &str = "sunrise-windows-aarch64.exe";
+const LAUNCHER: &str = "moonlight-windows-aarch64.exe";
 #[cfg(target_os = "linux")]
-const LAUNCHER: &str = "sunrise-linux.sh";
+const LAUNCHER: &str = "moonlight-linux.sh";
 #[cfg(target_os = "macos")]
-const LAUNCHER: &str = "sunrise-macos.sh";
+const LAUNCHER: &str = "moonlight-macos.sh";
 
 #[cfg(windows)]
 fn replace_launcher(_home: &Path, launcher: &Path, expected: u32) -> Result<bool, String> {
@@ -230,7 +230,7 @@ fn replace_launcher(_home: &Path, launcher: &Path, expected: u32) -> Result<bool
    let bytes = update::download_released(LAUNCHER, b"MZ", expected)?;
    swap(launcher, &bytes)?;
    // Held only when a launcher still runs; its next start removes it then.
-   let _ = std::fs::remove_file(launcher.with_file_name("sunrise.exe.old"));
+   let _ = std::fs::remove_file(launcher.with_file_name("moonlight.exe.old"));
    Ok(true)
 }
 
@@ -248,12 +248,12 @@ fn replace_launcher(home: &Path, launcher: &Path, expected: u32) -> Result<bool,
       return Ok(false);
    }
    let script = if cfg!(target_os = "macos") {
-      // Sunrise.app in /Applications belongs to the admin who installed it.
+      // MoonLight.app in /Applications belongs to the admin who installed it.
       let contents = launcher.join("Contents");
       if !writable(&contents) || !writable(&contents.join("MacOS")) {
          return Ok(false);
       }
-      contents.join("MacOS/sunrise")
+      contents.join("MacOS/moonlight")
    } else {
       // A distribution's package owns its launcher.
       if !launcher.parent().is_some_and(writable) {
@@ -280,7 +280,7 @@ fn replace_launcher(home: &Path, launcher: &Path, expected: u32) -> Result<bool,
       .stdout(Stdio::null())
       .stderr(Stdio::null());
    if let Some(site) = script_value(&text, "site") {
-      command.env("SUNRISE_SITE", site);
+      command.env("MOONLIGHT_SITE", site);
    }
    let status = command.status();
    let _ = std::fs::remove_file(&tmp);
@@ -301,7 +301,7 @@ fn writable(dir: &Path) -> bool {
    })
 }
 
-/// `key`'s value in a launcher `sunrise-{linux,macos}.sh` generated, where
+/// `key`'s value in a launcher `moonlight-{linux,macos}.sh` generated, where
 /// it is written single-quoted, with `'\''` for each quote inside.
 #[cfg(any(unix, test))]
 pub fn script_value(script: &str, key: &str) -> Option<String> {
@@ -356,11 +356,11 @@ pub fn install_loader(version: &str, update: &Update) -> Result<(), String> {
       return Err(match managed::loader() {
          managed::Loader::Development(Some(path)) => {
             format!(
-               "{} was not installed by the Sunrise launcher, so it is left alone",
+               "{} was not installed by the MoonLight launcher, so it is left alone",
                path.display()
             )
          },
-         _ => "this loader was not installed by the Sunrise launcher".to_owned(),
+         _ => "this loader was not installed by the MoonLight launcher".to_owned(),
       });
    };
    let stamp = dest.with_file_name(managed::STAMP);
@@ -379,23 +379,23 @@ pub fn installs_loader() -> bool {
 }
 
 #[cfg(all(windows, target_arch = "x86_64"))]
-const ASSET: &str = "sunrise-windows-x86_64.dll";
+const ASSET: &str = "moonlight-windows-x86_64.dll";
 #[cfg(all(windows, target_arch = "aarch64"))]
-const ASSET: &str = "sunrise-windows-aarch64.dll";
+const ASSET: &str = "moonlight-windows-aarch64.dll";
 #[cfg(windows)]
 const MAGIC: &[u8] = b"MZ";
 
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
-const ASSET: &str = "libsunrise-linux-x86_64.so";
+const ASSET: &str = "libmoonlight-linux-x86_64.so";
 #[cfg(all(target_os = "linux", target_arch = "aarch64"))]
-const ASSET: &str = "libsunrise-linux-aarch64.so";
+const ASSET: &str = "libmoonlight-linux-aarch64.so";
 #[cfg(target_os = "linux")]
 const MAGIC: &[u8] = b"\x7fELF";
 
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
-const ASSET: &str = "libsunrise-macos-arm64.dylib";
+const ASSET: &str = "libmoonlight-macos-arm64.dylib";
 #[cfg(all(target_os = "macos", target_arch = "x86_64"))]
-const ASSET: &str = "libsunrise-macos-x86_64.dylib";
+const ASSET: &str = "libmoonlight-macos-x86_64.dylib";
 /// A 64-bit Mach-O.
 #[cfg(target_os = "macos")]
 const MAGIC: &[u8] = &[0xCF, 0xFA, 0xED, 0xFE];
@@ -405,7 +405,7 @@ fn swap(dest: &Path, bytes: &[u8]) -> Result<(), String> {
    swap_in(dest, bytes, |_| Ok(()))
 }
 
-/// Signed ad hoc like `sunrise-macos.sh` leaves it, or dyld refuses it.
+/// Signed ad hoc like `moonlight-macos.sh` leaves it, or dyld refuses it.
 #[cfg(target_os = "macos")]
 fn swap(dest: &Path, bytes: &[u8]) -> Result<(), String> {
    swap_in(dest, bytes, |tmp| {
@@ -459,8 +459,8 @@ fn swap(dest: &Path, bytes: &[u8]) -> Result<(), String> {
 mod tests {
    #[test]
    fn reads_values_from_generated_launchers() {
-      let linux = "#!/bin/sh\nhome='/home/a/.local/share/sunrise'\nsite='https://updates.example.com'\n\
-                   fetch() { curl; }\ndiscord='/home/a/Apps/it'\\''s Discord.AppImage'\npids= sunrise=\n";
+      let linux = "#!/bin/sh\nhome='/home/a/.local/share/moonlight'\nsite='https://updates.example.com'\n\
+                   fetch() { curl; }\ndiscord='/home/a/Apps/it'\\''s Discord.AppImage'\npids= moonlight=\n";
       assert_eq!(
          super::script_value(linux, "discord").as_deref(),
          Some("/home/a/Apps/it's Discord.AppImage")
@@ -470,8 +470,8 @@ mod tests {
          Some("https://updates.example.com")
       );
       let macos = "#!/bin/sh\nhome='/Users/a/Library/Application \
-                   Support/Sunrise'\ndiscord='/Applications/Discord \
-                   Phoenix.app'\ncopy=\"$home/Sunrise.app\"\n      source=$discord\n";
+                   Support/MoonLight'\ndiscord='/Applications/Discord \
+                   Phoenix.app'\ncopy=\"$home/MoonLight.app\"\n      source=$discord\n";
       assert_eq!(
          super::script_value(macos, "discord").as_deref(),
          Some("/Applications/Discord Phoenix.app")

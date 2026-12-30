@@ -11,7 +11,7 @@ use base64::{
    Engine,
    engine::general_purpose::STANDARD,
 };
-use sunrise_runtime::{
+use moonlight_runtime::{
    discord::DiscordError,
    store::StoreError,
 };

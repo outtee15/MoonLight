@@ -1,5 +1,5 @@
-//! Clicks on message rows, for `sunrise.ui.onEvent("rowClick")` and
-//! `sunrise.ui.onEvent("rowDoubleTap")`.
+//! Clicks on message rows, for `moonlight.ui.onEvent("rowClick")` and
+//! `moonlight.ui.onEvent("rowDoubleTap")`.
 //! A handler that calls `ev.press(action)` turns the click into the right
 //! click that opens the row's menu, and the menu presses that item for it.
 
@@ -20,7 +20,7 @@ use std::{
    },
 };
 
-use sunrise_runtime::{
+use moonlight_runtime::{
    Gesture,
    HeldKeys,
 };
@@ -134,19 +134,19 @@ fn row_json(message: u64) -> String {
 /// listening hears it.
 fn clicked(message: u64, held: Option<HeldKeys>) -> bool {
    let js = CLICKS.load(Ordering::Acquire)
-      && sunrise_runtime::engine()
+      && moonlight_runtime::engine()
          .is_some_and(|engine| crate::js::ui::row_click(&engine, message, held));
    let wasm = WASM_CLICKS.load(Ordering::Acquire)
-      && sunrise_runtime::wasm_message_click(&row_json(message));
+      && moonlight_runtime::wasm_message_click(&row_json(message));
    js || wasm
 }
 
 /// The menu item a wasm plugin picks for a double click on `message`.
-fn wasm_item(message: u64, modifiers: sunrise_runtime::TapModifiers) -> Option<String> {
+fn wasm_item(message: u64, modifiers: moonlight_runtime::TapModifiers) -> Option<String> {
    if !WASM_ACTIVE.load(Ordering::Acquire) {
       return None;
    }
-   let item = match sunrise_runtime::wasm_double_tap(&row_json(message), Some(modifiers))? {
+   let item = match moonlight_runtime::wasm_double_tap(&row_json(message), Some(modifiers))? {
       Gesture::Reply => "reply",
       Gesture::Edit => "edit",
    };
@@ -233,7 +233,7 @@ pub mod pane {
       },
    };
 
-   use sunrise_sigs::locate::chat::PaneCommands;
+   use moonlight_sigs::locate::chat::PaneCommands;
 
    /// `WeakEntity<ChatPaneView>`: its id, ref counts and type.
    type Handle = [u8; HANDLE];
@@ -278,7 +278,7 @@ pub mod pane {
       }
       let found = |frame: usize| -> Option<Handle> {
          // A checked read, since how far the frame reaches is not known.
-         let bytes = sunrise_hook::x86::read_memory(frame, FRAME)?;
+         let bytes = moonlight_hook::x86::read_memory(frame, FRAME)?;
          let at = bytes
             .windows(16)
             .position(|window| window == commands.pane_type)?
@@ -371,7 +371,7 @@ unsafe fn row_press(
          return;
       }
       let modifiers = Os::tap_modifiers();
-      let Some(item) = sunrise_runtime::engine()
+      let Some(item) = moonlight_runtime::engine()
          .and_then(|engine| crate::js::ui::double_tap(&engine, message, held))
          .or_else(|| wasm_item(message, modifiers))
       else {

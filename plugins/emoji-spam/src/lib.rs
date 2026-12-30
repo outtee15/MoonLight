@@ -3,7 +3,7 @@ use std::{
    collections::HashSet,
 };
 
-use sunrise::plugin::{
+use moonlight::plugin::{
    discord_write::{
       Write,
       WriteMethod,
@@ -23,7 +23,7 @@ use sunrise::plugin::{
    },
 };
 
-#[derive(sunrise_sdk::Settings)]
+#[derive(moonlight_sdk::Settings)]
 struct Options {
    #[setting(
       key = "series",
@@ -372,7 +372,7 @@ async fn entry(child: Option<u32>) -> Option<Series> {
 
 struct EmojiSpam;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    settings: Options,
    grants: [discord_write],
    description: "Reacts to a message with a series of emojis, or spells a word in letter emojis",

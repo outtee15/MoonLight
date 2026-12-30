@@ -75,7 +75,7 @@ let
   check =
     {
       name,
-      roots ? [ "sunrise-loader" ],
+      roots ? [ "moonlight-loader" ],
       os,
       profile,
       cargoExtraArgs,
@@ -168,8 +168,8 @@ in
         stamp
         sign
         ;
-      cargoExtraArgs = "--locked --target ${triple} -p sunrise-loader";
-      loader = "${triple}/${profile}/libsunrise.dylib";
+      cargoExtraArgs = "--locked --target ${triple} -p moonlight-loader";
+      loader = "${triple}/${profile}/libmoonlight.dylib";
       buildPhaseCargoCommand =
         lib.optionalString clippy "cargoWithProfile clippy $cargoExtraArgs\n"
         + "cargoWithProfile build $cargoExtraArgs";

@@ -6,7 +6,7 @@ use std::{
    },
 };
 
-use sunrise::plugin::{
+use moonlight::plugin::{
    discord_write::{
       Write,
       WriteMethod,
@@ -34,7 +34,7 @@ use sunrise::plugin::{
    },
 };
 
-#[derive(sunrise_sdk::Settings)]
+#[derive(moonlight_sdk::Settings)]
 struct Options {
    #[setting(
       key = "showSuccessToast",
@@ -92,7 +92,7 @@ async fn delete(channel: u64, id: u64) -> Result<(), String> {
 
 struct QuickDelete;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    settings: Options,
    grants: [discord_write],
    description: "Adds a message action that deletes your message without asking to confirm",

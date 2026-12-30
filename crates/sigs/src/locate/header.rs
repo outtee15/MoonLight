@@ -1,4 +1,4 @@
-//! Message headers, where `sunrise.ui.addMessageHeaderDecoration` draws.
+//! Message headers, where `moonlight.ui.addMessageHeaderDecoration` draws.
 //!
 //! Headers are Discord's own node trees. Each display mode's row builder loads
 //! the `header-app-tag-` element id template and adds the author's name with
@@ -6,7 +6,7 @@
 //! passing what a producer only the builders call returned. Decorations are
 //! drawn as Discord's node SVG leaves.
 
-use sunrise_hook::arm64::Insn;
+use moonlight_hook::arm64::Insn;
 
 use crate::{
    Found,

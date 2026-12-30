@@ -1,6 +1,6 @@
 //! A plugin's page: its switch, settings, actions and info.
 
-use sunrise_runtime::{
+use moonlight_runtime::{
    Control,
    PluginInfo,
    PluginState,
@@ -54,7 +54,7 @@ pub fn plugin_sections(index: usize, plugin: &PluginInfo) -> Vec<Tree> {
    sections.extend(fields);
    // A wasm plugin is a compiled binary, with no source to edit.
    let mut actions = Vec::new();
-   if !sunrise_runtime::runs_wasm(&plugin.name) {
+   if !moonlight_runtime::runs_wasm(&plugin.name) {
       actions.push(button_row(
          "Edit code",
          ICON_CONSOLE,

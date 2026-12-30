@@ -1,7 +1,7 @@
 //! `libdiscord_gateway`'s `SocketSink`, whose `start_send` takes every frame
 //! the gateway sends, and the `WsMessage` streams split from the same socket.
 
-use sunrise_hook::arm64::Insn;
+use moonlight_hook::arm64::Insn;
 
 use crate::{
    Found,

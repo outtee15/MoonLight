@@ -1,5 +1,5 @@
 //! The DM header's voice and video call buttons, which
-//! `sunrise.ui.hide("dm.call")` leaves out.
+//! `moonlight.ui.hide("dm.call")` leaves out.
 
 use crate::{
    Found,

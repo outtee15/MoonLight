@@ -14,7 +14,7 @@ use iced_x86::{
    OpKind,
    Register,
 };
-use sunrise_hook::{
+use moonlight_hook::{
    arm64::{
       self,
       Insn,

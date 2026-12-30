@@ -18,7 +18,7 @@ use base64::{
    Engine,
    engine::general_purpose::STANDARD,
 };
-use sunrise_runtime::{
+use moonlight_runtime::{
    ButtonSpec,
    ChoiceSpec,
    Decoration,
@@ -97,7 +97,7 @@ fn markup() -> MutexGuard<'static, HashSet<u64>> {
 
 /// `text` as plain text under message `id`, names and dates filled in.
 fn plain_markup(text: &str, id: u64) -> String {
-   use sunrise_runtime::markup;
+   use moonlight_runtime::markup;
    let parsed = markup::parse(text);
    let names = markup::names_for(&parsed, id, markup::Server::Unknown);
    let now = std::time::SystemTime::now()
@@ -226,7 +226,7 @@ pub fn tab_opened(contribution: ContributionId, user: &str) -> bool {
       return false;
    };
    if let Ok(user) = user.parse() {
-      sunrise_runtime::wasm_tab_opened(tab, user);
+      moonlight_runtime::wasm_tab_opened(tab, user);
    }
    true
 }
@@ -354,7 +354,7 @@ pub fn render(contribution: ContributionId, id: &str) -> Option<Outcome> {
    let Ok(id) = id.parse() else {
       return Some(Outcome::Text(None));
    };
-   let Ok(rendered) = sunrise_runtime::wasm_decorate_with(decorator, id) else {
+   let Ok(rendered) = moonlight_runtime::wasm_decorate_with(decorator, id) else {
       return Some(Outcome::Busy);
    };
    let rendered = rendered.map(|rendered| {
@@ -382,7 +382,7 @@ pub fn visible(contribution: ContributionId, message: Option<&str>) -> Option<Ou
       return None;
    };
    let shown = message
-      .is_some_and(|message| sunrise_runtime::wasm_action_asked(action, message).unwrap_or(false));
+      .is_some_and(|message| moonlight_runtime::wasm_action_asked(action, message).unwrap_or(false));
    Some(Outcome::Shown(shown))
 }
 
@@ -390,13 +390,13 @@ pub fn visible(contribution: ContributionId, message: Option<&str>) -> Option<Ou
 /// none.
 pub fn press(contribution: ContributionId, message: Option<&str>) -> bool {
    match owner(contribution) {
-      Some(Owned::Button(id)) => sunrise_runtime::wasm_button_pressed(id),
+      Some(Owned::Button(id)) => moonlight_runtime::wasm_button_pressed(id),
       Some(Owned::Action(action)) => {
          let Some(message) = message else {
             return true;
          };
          let Some(submenu) = submenus().get(&action).cloned() else {
-            sunrise_runtime::wasm_action_press(action, None, message);
+            moonlight_runtime::wasm_action_press(action, None, message);
             return true;
          };
          queue(Job::Menu {

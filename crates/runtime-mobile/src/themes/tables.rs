@@ -1,11 +1,11 @@
 //! Phoenix's four const color tables, one per base theme, and the writable
-//! copies Sunrise points them at.
+//! copies MoonLight points them at.
 //!
 //! Every theme lookup reads a table through a 4-word pointer table, the theme
 //! cell's template and, on iOS, a second pointer table over the same colors.
 //! Repointing those words at leaked heap copies makes every later read see
-//! what Sunrise writes there. The words are found by
-//! [`sunrise_sigs::locate::mobile_theme`] and checked against what they hold
+//! what MoonLight writes there. The words are found by
+//! [`moonlight_sigs::locate::mobile_theme`] and checked against what they hold
 //! at rest before anything is written.
 
 use std::{
@@ -14,14 +14,14 @@ use std::{
    ptr::NonNull,
 };
 
-use sunrise_hook::image::Image;
-use sunrise_sigs::locate::mobile_theme::{
+use moonlight_hook::image::Image;
+use moonlight_sigs::locate::mobile_theme::{
    self,
    BASES,
    ColorTables,
    SLOT,
 };
-use sunrise_themes::mobile::{
+use moonlight_themes::mobile::{
    Mismatch,
    Rgba,
    SlotMap,
@@ -32,7 +32,7 @@ use sunrise_themes::mobile::{
 pub enum Off {
    /// The locator found no color tables.
    NotFound(String),
-   /// The tables are there, but the slot list Sunrise ships does not fit them.
+   /// The tables are there, but the slot list MoonLight ships does not fit them.
    Mismatch(String),
    /// The pointer words did not hold the tables, or could not be written.
    Swap(String),
@@ -45,7 +45,7 @@ impl fmt::Display for Off {
          Self::Mismatch(why) => {
             write!(
                f,
-               "Sunrise's color list does not match this Discord build ({why})"
+               "MoonLight's color list does not match this Discord build ({why})"
             )
          },
          Self::Swap(why) => {

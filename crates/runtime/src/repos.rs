@@ -8,7 +8,7 @@
 //! `sha256` the download must match. `owner/repo` stands for that GitHub
 //! repo's latest release `external.json`.
 //!
-//! `repos.json` in Sunrise's home lists the repositories, and
+//! `repos.json` in MoonLight's home lists the repositories, and
 //! `plugin-sources.json` the repository each installed plugin came from, so
 //! its updates come from there and never from the official site.
 
@@ -55,7 +55,7 @@ pub enum RepoError {
    /// URL.
    #[error("{0}")]
    Fetch(String),
-   #[error("{0} lists no plugins Sunrise can install")]
+   #[error("{0} lists no plugins MoonLight can install")]
    Empty(String),
    #[error("the runtime has not started")]
    NotStarted,
@@ -277,7 +277,7 @@ fn io_error(path: &Path) -> impl FnOnce(io::Error) -> RepoError + '_ {
    }
 }
 
-/// A JSON file in Sunrise's home, or `T`'s default when it is missing or
+/// A JSON file in MoonLight's home, or `T`'s default when it is missing or
 /// does not parse.
 fn read_json<T: serde::de::DeserializeOwned + Default>(path: &Path) -> T {
    match std::fs::read(path) {
@@ -620,7 +620,7 @@ pub(crate) fn updates(installed: &[(String, String)]) -> Vec<Newer> {
 mod tests {
    use super::*;
 
-   const INDEX: &str = "https://example.com/sunrise/index.json";
+   const INDEX: &str = "https://example.com/moonlight/index.json";
 
    #[test]
    fn reads_addresses() {
@@ -665,13 +665,13 @@ mod tests {
       assert_eq!(
          listed[0].download,
          Some(Download {
-            url:    "https://example.com/sunrise/translate.js".to_owned(),
+            url:    "https://example.com/moonlight/translate.js".to_owned(),
             sha256: None,
          })
       );
       assert_eq!(
          listed[1].download.as_ref().unwrap().url,
-         "https://example.com/sunrise/shader.wasm"
+         "https://example.com/moonlight/shader.wasm"
       );
 
       let hash = "AB".repeat(32);
@@ -684,7 +684,7 @@ mod tests {
       assert_eq!(
          listed[0].download,
          Some(Download {
-            url:    "https://example.com/sunrise/dist/pin.wasm?raw=1".to_owned(),
+            url:    "https://example.com/moonlight/dist/pin.wasm?raw=1".to_owned(),
             sha256: Some(hash.to_ascii_lowercase()),
          })
       );
@@ -720,7 +720,7 @@ mod tests {
    #[test]
    fn keeps_lists_and_sources_on_disk() {
       let dir = std::env::temp_dir().join(format!(
-         "sunrise-repos-{}-{}",
+         "moonlight-repos-{}-{}",
          std::process::id(),
          std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)

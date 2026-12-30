@@ -1,6 +1,6 @@
 use std::cell::RefCell;
 
-use sunrise::plugin::{
+use moonlight::plugin::{
    appearance::{
       Look,
       LookError,
@@ -122,7 +122,7 @@ fn chosen() -> String {
 
 struct DesktopThemes;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    platform: "desktop",
    grants: [],
    description: "Live .theme.css themes on Desktop Phoenix",

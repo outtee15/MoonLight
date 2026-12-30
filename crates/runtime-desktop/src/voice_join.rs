@@ -13,8 +13,8 @@ use std::sync::{
    },
 };
 
-use sunrise_hook::image::Image;
-use sunrise_sigs::locate::voice_join;
+use moonlight_hook::image::Image;
+use moonlight_sigs::locate::voice_join;
 
 /// Detour slots; builds have one join function from 2.0 and two before.
 const MAX_SLOTS: usize = 4;
@@ -84,7 +84,7 @@ fn allow(channel_id: u64) -> bool {
    if !WASM_ACTIVE.load(Ordering::Acquire) {
       return true;
    }
-   std::panic::catch_unwind(|| sunrise_runtime::wasm_voice_join(channel_id)).unwrap_or(true)
+   std::panic::catch_unwind(|| moonlight_runtime::wasm_voice_join(channel_id)).unwrap_or(true)
 }
 
 fn run_join(slot: usize, args: [usize; ARGS]) {

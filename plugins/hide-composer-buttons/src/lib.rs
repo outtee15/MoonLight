@@ -1,4 +1,4 @@
-#[derive(sunrise_sdk::Settings)]
+#[derive(moonlight_sdk::Settings)]
 #[expect(dead_code, reason = "the host reads these switches itself")]
 struct Options {
    #[setting(
@@ -21,7 +21,7 @@ struct Options {
 
 struct HideComposerButtons;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    settings: Options,
    grants: [],
    description: "Hides extra buttons in the message bar (Gift, Voice Message, etc.)",

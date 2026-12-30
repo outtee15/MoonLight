@@ -6,7 +6,7 @@ use std::{
    },
 };
 
-use sunrise::plugin::{
+use moonlight::plugin::{
    gateway::{
       Filter,
       Payload,
@@ -30,7 +30,7 @@ use sunrise::plugin::{
       decorate,
    },
 };
-use sunrise_sdk::{
+use moonlight_sdk::{
    Decoration,
    Event,
 };
@@ -40,7 +40,7 @@ const CLOCK: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 2
 const CLOCK_PNG: &str =
    "res://design_components_icon_native_redesign_generated_images_clockwarningicon";
 
-#[derive(Clone, Copy, sunrise_sdk::Tag)]
+#[derive(Clone, Copy, moonlight_sdk::Tag)]
 enum Hook {
    Header,
    MessageCreate,
@@ -48,12 +48,12 @@ enum Hook {
    MemberUpdate,
 }
 
-#[derive(sunrise_sdk::FromJson)]
+#[derive(moonlight_sdk::FromJson)]
 struct User {
    id: Option<u64>,
 }
 
-#[derive(sunrise_sdk::FromJson)]
+#[derive(moonlight_sdk::FromJson)]
 struct Member {
    user:                         Option<User>,
    user_id:                      Option<u64>,
@@ -61,7 +61,7 @@ struct Member {
    communication_disabled_until: Option<String>,
 }
 
-#[derive(sunrise_sdk::FromJson)]
+#[derive(moonlight_sdk::FromJson)]
 struct Message {
    author:   Option<User>,
    guild_id: Option<u64>,
@@ -203,7 +203,7 @@ fn redraw(id: Option<u64>) {
 
 struct ShowTimeoutDuration;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    tags: Hook,
    grants: [gateway],
    description: "Shows remaining timeout duration beside usernames",

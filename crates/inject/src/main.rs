@@ -1,26 +1,26 @@
-//! `sunrise.exe`, the Windows launcher, also `sunrise-inject [sunrise.dll] [--
+//! `moonlight.exe`, the Windows launcher, also `moonlight-inject [moonlight.dll] [--
 //! discord args]`.
 //!
 //! `Discord.exe` resolves its imports from System32 only (`DependentLoadFlags`
 //! 0x800), so a DLL planted beside it is never loaded. This starts it
-//! suspended and queues `LoadLibraryW(sunrise.dll)` as an APC on its main
+//! suspended and queues `LoadLibraryW(moonlight.dll)` as an APC on its main
 //! thread, which runs once the OS loader finishes and before Discord's own
 //! code. Quit Discord first: a second instance hands off to the running one
 //! and exits.
 //!
-//! Without a DLL argument it installs itself to `%LOCALAPPDATA%\Sunrise` with
+//! Without a DLL argument it installs itself to `%LOCALAPPDATA%\MoonLight` with
 //! Start Menu and Desktop shortcuts, unpacks the loader and plugins it carries
-//! when it is the installer (`payload.rs`), offers Sunrise's newest GitHub
+//! when it is the installer (`payload.rs`), offers MoonLight's newest GitHub
 //! release before starting Discord (`release.rs`), and fetches the site's newest
-//! `sunrise.dll` there before each launch, replacing itself first when the
+//! `moonlight.dll` there before each launch, replacing itself first when the
 //! site ships a newer launcher. Discord's own files stay untouched, so its
-//! updates never undo Sunrise. `--uninstall` removes both.
+//! updates never undo MoonLight. `--uninstall` removes both.
 //!
-//! `--channel <stable|prerelease>`, or `SUNRISE_CHANNEL`, saves the update
+//! `--channel <stable|prerelease>`, or `MOONLIGHT_CHANNEL`, saves the update
 //! channel in `launcher.conf` before the download, so an install whose
-//! prerelease won't start can go back to stable without Sunrise's settings.
+//! prerelease won't start can go back to stable without MoonLight's settings.
 //!
-//! `--discord <dir>`, or `SUNRISE_DISCORD`, starts the Discord Phoenix in
+//! `--discord <dir>`, or `MOONLIGHT_DISCORD`, starts the Discord Phoenix in
 //! `dir` (an install folder holding `app`, or the folder holding the
 //! executable). Installing saves it in `discord.txt`, which later starts
 //! follow. Without one saved, the launcher looks for Phoenix installs under
@@ -37,6 +37,7 @@
 #[cfg(windows)] mod channel;
 #[cfg(windows)] mod discord;
 #[cfg(windows)] mod distro;
+#[cfg(windows)] mod former;
 #[cfg(windows)] mod http;
 #[cfg(windows)] mod install;
 #[cfg(any(windows, test))] mod loaders;
@@ -56,7 +57,7 @@ fn main() {
 
 #[cfg(not(windows))]
 fn main() {
-   eprintln!("sunrise-inject only runs on Windows");
+   eprintln!("moonlight-inject only runs on Windows");
 }
 
 #[cfg(windows)]
@@ -104,14 +105,14 @@ mod windows {
    }
 
    const LAUNCHER_ASSET: &str = if cfg!(target_arch = "aarch64") {
-      "sunrise-windows-aarch64.exe"
+      "moonlight-windows-aarch64.exe"
    } else {
-      "sunrise-windows-x86_64.exe"
+      "moonlight-windows-x86_64.exe"
    };
    const LOADER_ASSET: &str = if cfg!(target_arch = "aarch64") {
-      "sunrise-windows-aarch64.dll"
+      "moonlight-windows-aarch64.dll"
    } else {
-      "sunrise-windows-x86_64.dll"
+      "moonlight-windows-x86_64.dll"
    };
    /// This loader's key in `version.json`'s `discord_loaders`.
    const PLATFORM: &str = if cfg!(target_arch = "aarch64") {
@@ -185,18 +186,18 @@ mod windows {
       fn SendMessageW(window: Handle, message: u32, wparam: usize, lparam: isize) -> isize;
    }
 
-   /// Where the site serves `version.json` and the loaders. `SUNRISE_SITE`
+   /// Where the site serves `version.json` and the loaders. `MOONLIGHT_SITE`
    /// points it at a local server for testing; anything else must be https,
    /// since what it serves is loaded into Discord.
    fn site() -> misstep::Result<String> {
       // No default: updates come from GitHub releases (`offer_update`), and
       // only a site of your own is read here.
-      let site = env::var("SUNRISE_SITE")
+      let site = env::var("MOONLIGHT_SITE")
          .ok()
          .filter(|site| !site.trim().is_empty())
-         .context("no update site is set (SUNRISE_SITE), so the installed loader is used")?;
+         .context("no update site is set (MOONLIGHT_SITE), so the installed loader is used")?;
       if !site_allowed(&site) {
-         misstep::bail!("SUNRISE_SITE must be https:// or a localhost server, not {site}");
+         misstep::bail!("MOONLIGHT_SITE must be https:// or a localhost server, not {site}");
       }
       Ok(site.trim_end_matches('/').to_owned())
    }
@@ -230,7 +231,7 @@ mod windows {
          MessageBoxW(
             ptr::null_mut(),
             wide(text).as_ptr(),
-            wide("Sunrise").as_ptr(),
+            wide("MoonLight").as_ptr(),
             icon,
          )
       };
@@ -259,7 +260,7 @@ mod windows {
          MessageBoxW(
             ptr::null_mut(),
             wide(text).as_ptr(),
-            wide("Sunrise").as_ptr(),
+            wide("MoonLight").as_ptr(),
             0x24,
          ) == 6
       }
@@ -435,14 +436,14 @@ mod windows {
    }
 
    /// Set for the launcher a self-update starts, so it doesn't update again.
-   const SELF_UPDATED: &str = "SUNRISE_SELF_UPDATED";
+   const SELF_UPDATED: &str = "MOONLIGHT_SELF_UPDATED";
    /// Picks the update channel like `--channel`.
-   const CHANNEL_VAR: &str = "SUNRISE_CHANNEL";
+   const CHANNEL_VAR: &str = "MOONLIGHT_CHANNEL";
    /// Picks the Discord install like `--discord`. Discord inherits it, so
    /// every restart through the launcher starts the same install.
-   const DISCORD_VAR: &str = "SUNRISE_DISCORD";
+   const DISCORD_VAR: &str = "MOONLIGHT_DISCORD";
 
-   /// Where the launcher takes Sunrise from, as `crates/runtime/src/update.rs`
+   /// Where the launcher takes MoonLight from, as `crates/runtime/src/update.rs`
    /// names them in `launcher.conf`.
    #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
    enum Channel {
@@ -537,7 +538,7 @@ mod windows {
    }
 
    /// `args` without `--processStart <exe>`, which Discord's shortcuts pass to
-   /// its starter and keep once they start Sunrise.
+   /// its starter and keep once they start MoonLight.
    fn without_process_start(mut args: impl Iterator<Item = OsString>) -> Vec<OsString> {
       let mut kept = Vec::new();
       while let Some(arg) = args.next() {
@@ -584,7 +585,7 @@ mod windows {
    }
 
    /// The folder holding Discord's executable: `--discord`'s, saved when this
-   /// run installs Sunrise, else `SUNRISE_DISCORD`'s, else the saved one
+   /// run installs MoonLight, else `MOONLIGHT_DISCORD`'s, else the saved one
    /// unless this run installs, else the only Phoenix install found or the
    /// one the user picks, which is saved. With none found, the one the user
    /// installs from the `wanted` channel's pins. `None` when the user closed a
@@ -753,9 +754,9 @@ mod windows {
          })
          .collect();
       let picked = command_links(
-         "Which Discord should Sunrise start?",
-         "Sunrise found more than one Discord Phoenix install and starts the one you pick from \
-          now on. Run the Sunrise installer again to switch.",
+         "Which Discord should MoonLight start?",
+         "MoonLight found more than one Discord Phoenix install and starts the one you pick from \
+          now on. Run the MoonLight installer again to switch.",
          &labels,
       );
       match picked {
@@ -764,8 +765,8 @@ mod windows {
          Choice::NoDialog => {
             let index = apps.iter().position(|app| app == default).unwrap_or(0);
             inform(&format!(
-               "Sunrise found {} Discord Phoenix installs and starts the one in {}.\n\nRun the \
-                Sunrise installer with --discord <folder> to start another.",
+               "MoonLight found {} Discord Phoenix installs and starts the one in {}.\n\nRun the \
+                MoonLight installer with --discord <folder> to start another.",
                apps.len(),
                apps[index].display()
             ));
@@ -795,7 +796,7 @@ mod windows {
          .zip(FIRST..)
          .map(|(text, id)| TaskButton { id, text: text.as_ptr() })
          .collect();
-      let (title, instruction, content) = (wide("Sunrise"), wide(instruction), wide(content));
+      let (title, instruction, content) = (wide("MoonLight"), wide(instruction), wide(content));
       let config = TaskConfig {
          // `TDF_ALLOW_DIALOG_CANCELLATION | TDF_USE_COMMAND_LINKS`.
          flags: 0x18,
@@ -872,7 +873,7 @@ mod windows {
       let Some(show) = task_dialog() else {
          return false;
       };
-      let (title, instruction) = (wide("Sunrise"), wide(instruction));
+      let (title, instruction) = (wide("MoonLight"), wide(instruction));
       // As wide as the lines that replace it, which keep its size.
       let content = wide(opening);
       let config = TaskConfig {
@@ -955,9 +956,9 @@ mod windows {
    }
 
    /// Whether a self-update started this launcher, and the channel
-   /// `SUNRISE_CHANNEL` asks for. Both are removed, so Discord and the
+   /// `MOONLIGHT_CHANNEL` asks for. Both are removed, so Discord and the
    /// launcher an in-app restart starts don't inherit them: that restart
-   /// follows a channel switched in Sunrise's settings since.
+   /// follows a channel switched in MoonLight's settings since.
    fn take_env() -> (bool, Option<String>) {
       let self_updated = env::var_os(SELF_UPDATED).is_some();
       let channel = env::var(CHANNEL_VAR).ok().filter(|name| !name.is_empty());
@@ -982,20 +983,20 @@ mod windows {
 
    fn named_channel(name: &str) -> misstep::Result<Channel> {
       Channel::parse(name).with_context(|| {
-         format!("There is no Sunrise channel named {name:?}. Use stable or prerelease.")
+         format!("There is no MoonLight channel named {name:?}. Use stable or prerelease.")
       })
    }
 
-   /// `launcher.conf` in Sunrise's own home, `%APPDATA%\Sunrise`, which its
+   /// `launcher.conf` in MoonLight's own home, `%APPDATA%\MoonLight`, which its
    /// settings write (`crates/runtime-desktop/src/config.rs`). Kept apart from
    /// Discord's data folder so a Discord update can't move it; falls back to
    /// the old spot beside `app`'s data until the loader has moved it.
    fn conf_path(local: &Path, app: &Path) -> PathBuf {
       let own = std::env::var_os("APPDATA")
          .filter(|dir| !dir.is_empty())
-         .map(|dir| PathBuf::from(dir).join("Sunrise").join("launcher.conf"));
+         .map(|dir| PathBuf::from(dir).join("MoonLight").join("launcher.conf"));
       let old = crate::discord::data_dir(local, app)
-         .join("sunrise")
+         .join("moonlight")
          .join("launcher.conf");
       match own {
          Some(own) if own.exists() || !old.exists() => own,
@@ -1004,7 +1005,7 @@ mod windows {
    }
 
    /// The channel to update from: the one asked for, saved first so
-   /// Sunrise's settings and later starts follow it, or the saved one.
+   /// MoonLight's settings and later starts follow it, or the saved one.
    fn channel(local: &Path, app: &Path, asked: Option<Channel>) -> misstep::Result<Channel> {
       let path = conf_path(local, app);
       let conf = match fs::read_to_string(&path) {
@@ -1012,7 +1013,7 @@ mod windows {
          Err(err) if err.kind() == io::ErrorKind::NotFound => String::new(),
          // Saving would drop the file's other settings unseen.
          Err(err) if asked.is_some() => {
-            misstep::bail!("Sunrise couldn't read {}: {err}", path.display());
+            misstep::bail!("MoonLight couldn't read {}: {err}", path.display());
          },
          Err(_) => return Ok(Channel::default()),
       };
@@ -1025,7 +1026,7 @@ mod windows {
          fs::create_dir_all(path.parent().unwrap_or(local))
             .and_then(|()| fs::write(&fresh, with_channel(&conf, asked)))
             .and_then(|()| fs::rename(&fresh, &path))
-            .with_context(|| format!("Sunrise couldn't save its channel in {}.", path.display()))?;
+            .with_context(|| format!("MoonLight couldn't save its channel in {}.", path.display()))?;
       }
       Ok(asked)
    }
@@ -1057,7 +1058,7 @@ mod windows {
          .filter(|dir| !dir.is_empty())
          .map(PathBuf::from)
          .context("Windows didn't say where your AppData folder is (LOCALAPPDATA is unset).")?;
-      let home = local.join("Sunrise");
+      let home = local.join("MoonLight");
       let (self_updated, channel_var) = take_env();
       let mut args = env::args_os().skip(1).peekable();
       if let Some(pid) = wait_pid(&mut args)? {
@@ -1069,12 +1070,14 @@ mod windows {
          uninstall(&local, &home, asked_app.as_deref());
          return Ok(());
       }
+      crate::former::adopt()
+         .context("MoonLight couldn't copy your plugins and settings from Sunrise.")?;
       if args.peek().is_some_and(|arg| arg == "--install-discord") {
          return reinstall_discord(&local, &home, asked);
       }
       let args = without_process_start(args);
       let installing =
-         !dev_run(&args) && !same_file(&env::current_exe()?, &home.join("sunrise.exe"));
+         !dev_run(&args) && !same_file(&env::current_exe()?, &home.join("moonlight.exe"));
       let mut args = args.into_iter().peekable();
       let Some(app) = discord_app(&local, &home, asked_app, installing, asked)? else {
          return Ok(());
@@ -1103,7 +1106,7 @@ mod windows {
       let launcher = if explicit.is_some() {
          env::current_exe()?
       } else {
-         home.join("sunrise.exe")
+         home.join("moonlight.exe")
       };
       let dll = if let Some(path) = &explicit {
          PathBuf::from(path)
@@ -1114,25 +1117,25 @@ mod windows {
       };
       let dll = dll
          .canonicalize()
-         .context("Sunrise couldn't find its sunrise.dll. Open Sunrise again to download it.")?;
+         .context("MoonLight couldn't find its moonlight.dll. Open MoonLight again to download it.")?;
       args.next_if(|arg| arg == "--");
       let args: Vec<OsString> = args.collect();
 
-      // A second Discord hands off to the running one and exits, so Sunrise
+      // A second Discord hands off to the running one and exits, so MoonLight
       // would never run in the Discord the user sees.
       let open = running(&exe);
       if !open.is_empty() {
          let dll_name = dll.file_name().unwrap_or_default();
-         let with_sunrise = open.iter().any(|&(_, pid)| has_module(pid, dll_name));
+         let with_moonlight = open.iter().any(|&(_, pid)| has_module(pid, dll_name));
          let restart = if no_runtime {
             ask(
-               "Discord is already running.\n\nRestart it without the Sunrise plugin runtime? A \
+               "Discord is already running.\n\nRestart it without the MoonLight plugin runtime? A \
                 call you are in will end.",
             )
          } else {
-            !with_sunrise
+            !with_moonlight
                && ask(
-                  "Discord is already running without Sunrise.\n\nRestart it with Sunrise? A call \
+                  "Discord is already running without MoonLight.\n\nRestart it with MoonLight? A call \
                    you are in will end.",
                )
          };
@@ -1152,13 +1155,17 @@ mod windows {
          }
          if !restart {
             // Brings the running Discord forward, or leaves it as the user chose.
-            if with_sunrise {
+            if with_moonlight {
                Command::new(&exe).args(&args).current_dir(&app).spawn()?;
             }
             return Ok(());
          }
       }
 
+      if explicit.is_none() {
+         // Again now that no Discord holds its loader.
+         crate::former::retire(&local, &launcher);
+      }
       if let Err(err) = crate::discord::apply(&home, &app) {
          alert(&format!("{err:#}"));
       }
@@ -1166,7 +1173,7 @@ mod windows {
       let exe = crate::discord::client(&app).unwrap_or(exe);
       set_restart_env(&launcher, explicit.as_ref().map(|_| dll.as_path()), no_runtime);
       launch(&exe, &app, &dll, &args).context(
-         "Sunrise couldn't start Discord. If an antivirus blocked it, allow Sunrise and open it \
+         "MoonLight couldn't start Discord. If an antivirus blocked it, allow MoonLight and open it \
           again.",
       )
    }
@@ -1201,8 +1208,8 @@ mod windows {
       let builds = crate::install::builds(pins.as_deref(), PLATFORM);
       let Some(first) = builds.first() else {
          misstep::bail!(
-            "Sunrise couldn't list Discord's builds, so Discord wasn't installed.\n\nCheck your \
-             internet connection, then open Sunrise again."
+            "MoonLight couldn't list Discord's builds, so Discord wasn't installed.\n\nCheck your \
+             internet connection, then open MoonLight again."
          );
       };
       let labels: Vec<String> = builds
@@ -1212,7 +1219,7 @@ mod windows {
       let content = installed.as_ref().map_or_else(
          || {
             format!(
-               "Discord Phoenix isn't installed. Sunrise downloads the build you pick from \
+               "Discord Phoenix isn't installed. MoonLight downloads the build you pick from \
                 Discord's servers into {}.",
                app.display()
             )
@@ -1224,7 +1231,7 @@ mod windows {
             )
          },
       );
-      let picked = match command_links("Which Discord should Sunrise install?", &content, &labels) {
+      let picked = match command_links("Which Discord should MoonLight install?", &content, &labels) {
          Choice::Picked(index) => index,
          Choice::Declined => return Ok(None),
          Choice::NoDialog => {
@@ -1240,7 +1247,7 @@ mod windows {
       };
       let package = &builds[picked].package;
       let version = &package.version;
-      let work = app.with_file_name("app.sunrise-install");
+      let work = app.with_file_name("app.moonlight-install");
       let staged = progress(
          &format!("Installing Discord {version}"),
          "Asking Discord's servers for the package...",
@@ -1250,15 +1257,15 @@ mod windows {
          None => Ok(false),
          Some(Err(err)) => {
             Err(err.context(format!(
-               "Sunrise couldn't download Discord {version}.\n\nCheck your internet connection, \
-                then open Sunrise again."
+               "MoonLight couldn't download Discord {version}.\n\nCheck your internet connection, \
+                then open MoonLight again."
             )))
          },
          Some(Ok(staged)) => {
             (|| -> misstep::Result<bool> {
                crate::install::replace(&staged, &app, &work.join("old")).with_context(|| {
                   format!(
-                     "Sunrise couldn't put Discord {version} in {}. Quit Discord, then try again.",
+                     "MoonLight couldn't put Discord {version} in {}. Quit Discord, then try again.",
                      app.display()
                   )
                })?;
@@ -1270,7 +1277,7 @@ mod windows {
       if !placed? {
          return Ok(None);
       }
-      // What Sunrise staged for the Discord this replaced.
+      // What MoonLight staged for the Discord this replaced.
       let _ = fs::remove_dir_all(home.join("discord"));
       save_app(home, &app);
       if installed.is_some()
@@ -1291,7 +1298,7 @@ mod windows {
             });
             (
                format!("Discord {version} (recommended)"),
-               format!("The build Sunrise is tested with{size}"),
+               format!("The build MoonLight is tested with{size}"),
             )
          },
          crate::install::Source::Latest(channel) => {
@@ -1314,12 +1321,12 @@ mod windows {
       }
       if crate::discord::client(app).is_some() {
          misstep::bail!(
-            "{} holds the Electron Discord app. Sunrise runs on Discord Phoenix only.",
+            "{} holds the Electron Discord app. MoonLight runs on Discord Phoenix only.",
             app.display()
          );
       }
       misstep::bail!(
-         "Discord Phoenix is not installed in {}. Install it first, then open Sunrise again.",
+         "Discord Phoenix is not installed in {}. Install it first, then open MoonLight again.",
          app.display()
       );
    }
@@ -1337,10 +1344,10 @@ mod windows {
       // SAFETY: the launcher is single-threaded. Discord and its restart helper
       // inherit these settings with the rest of the environment.
       unsafe {
-         env::set_var("SUNRISE_RESTART_EXE", launcher);
-         env::set_var("SUNRISE_RESTART_ARGS", OsString::from_wide(&restart_args));
+         env::set_var("MOONLIGHT_RESTART_EXE", launcher);
+         env::set_var("MOONLIGHT_RESTART_ARGS", OsString::from_wide(&restart_args));
          if no_runtime {
-            env::set_var("SUNRISE_GATE_ONLY", "1");
+            env::set_var("MOONLIGHT_GATE_ONLY", "1");
          }
       }
    }
@@ -1445,9 +1452,9 @@ mod windows {
    }
 
    /// Copies this launcher into `home`, adds its shortcuts once, and brings
-   /// the launcher and `sunrise.dll` up to the site's versions, read from the
+   /// the launcher and `moonlight.dll` up to the site's versions, read from the
    /// latest GitHub release when the site can't be reached. A failed update
-   /// keeps what is already there, so Sunrise still starts offline.
+   /// keeps what is already there, so MoonLight still starts offline.
    /// `None` when a newer launcher took over the start. A loader from another
    /// channel than the one `asked` or saved is replaced even with updates off,
    /// and a Discord build in `app` the newest loader no longer runs on gets
@@ -1462,15 +1469,15 @@ mod windows {
    ) -> misstep::Result<Option<PathBuf>> {
       let channel = channel(local, app, asked)?;
       fs::create_dir_all(home)?;
-      let launcher = home.join("sunrise.exe");
+      let launcher = home.join("moonlight.exe");
       // What the last self-update moved aside, once that launcher exited.
-      let _ = fs::remove_file(home.join("sunrise.exe.old"));
+      let _ = fs::remove_file(home.join("moonlight.exe.old"));
       let me = env::current_exe()?;
       let copied = !same_file(&me, &launcher);
       if copied {
          let data = conf_path(local, app);
          install_self(&me, &launcher, data.parent().unwrap_or(home)).with_context(|| {
-            format!("Sunrise couldn't install itself into {}.", home.display())
+            format!("MoonLight couldn't install itself into {}.", home.display())
          })?;
          // Missing shortcuts never stop Discord from starting, and a shortcut
          // the user deleted stays deleted until they run the installer again.
@@ -1481,7 +1488,8 @@ mod windows {
       if saved_app(home).as_deref() == Some(app) {
          let _ = crate::shortcuts::route(app, &launcher);
       }
-      let dll = home.join("sunrise.dll");
+      crate::former::retire(local, &launcher);
+      let dll = home.join("moonlight.dll");
       let auto = auto_update(local, app);
       let installed = fs::read_to_string(home.join("version.txt")).unwrap_or_default();
       // A missing stamp names no channel, so the DLL beside it is replaced.
@@ -1542,9 +1550,9 @@ mod windows {
          Ok(false) => Ok(None),
          Err(err) if !dll.is_file() => {
             Err(err.context(
-               "Sunrise has no sunrise.dll installed, so Discord wasn't started.\n\nBuild it \
-                (scripts\\dev.ps1 -Desktop, or cargo build --release -p sunrise-loader) and \
-                copy it into %LOCALAPPDATA%\\Sunrise, or set SUNRISE_SITE to your own update \
+               "MoonLight has no moonlight.dll installed, so Discord wasn't started.\n\nBuild it \
+                (scripts\\dev.ps1 -Desktop, or cargo build --release -p moonlight-loader) and \
+                copy it into %LOCALAPPDATA%\\MoonLight, or set MOONLIGHT_SITE to your own update \
                 site.",
             ))
          },
@@ -1552,10 +1560,10 @@ mod windows {
       }
    }
 
-   /// Asks GitHub for a newer Sunrise and, once the user agrees, downloads its
+   /// Asks GitHub for a newer MoonLight and, once the user agrees, downloads its
    /// installer and hands this start over to it: true then. Whatever goes
-   /// wrong, Discord still starts with the Sunrise that is here. Skipped with
-   /// updates turned off, and while Discord already runs with Sunrise, since
+   /// wrong, Discord still starts with the MoonLight that is here. Skipped with
+   /// updates turned off, and while Discord already runs with MoonLight, since
    /// this start then only brings it forward.
    fn offer_update(
       local: &Path,
@@ -1570,7 +1578,7 @@ mod windows {
       let folder = home.join("update");
       // The installer the last update ran from, which has exited by now.
       let _ = fs::remove_dir_all(&folder);
-      if !auto_update(local, app) || with_sunrise(exe) {
+      if !auto_update(local, app) || with_moonlight(exe) {
          return false;
       }
       let Ok(answer) = crate::http::text(release::LATEST, Duration::from_secs(4)) else {
@@ -1586,9 +1594,9 @@ mod windows {
       }
       let version = found.version;
       let picked = command_links(
-         &format!("Sunrise {version} is available"),
+         &format!("MoonLight {version} is available"),
          &format!(
-            "You have Sunrise {running}. The update comes from Sunrise's GitHub page, and your \
+            "You have MoonLight {running}. The update comes from MoonLight's GitHub page, and your \
              plugins and settings stay."
          ),
          &[
@@ -1599,17 +1607,17 @@ mod windows {
       );
       match picked {
          Choice::Picked(0) => {},
-         Choice::NoDialog if ask(&format!("Sunrise {version} is available. Install it now?")) => {},
+         Choice::NoDialog if ask(&format!("MoonLight {version} is available. Install it now?")) => {},
          Choice::Picked(2) => {
             let _ = fs::write(&skipped, version);
             return false;
          },
          _ => return false,
       }
-      let setup = folder.join("sunrise-setup.exe");
+      let setup = folder.join("moonlight-setup.exe");
       let started = (|| -> misstep::Result<()> {
          fs::create_dir_all(&folder)?;
-         let label = format!("Downloading Sunrise {version}");
+         let label = format!("Downloading MoonLight {version}");
          download(found.url, &setup, &label, 2)?;
          if !crate::install::has_sha256(&fs::read(&setup)?, found.sha256) {
             misstep::bail!("the download doesn't match the SHA-256 GitHub lists for it");
@@ -1630,18 +1638,18 @@ mod windows {
          && !CANCELED.load(Ordering::Relaxed)
       {
          alert(&format!(
-            "Sunrise {version} couldn't be installed, so Discord starts with Sunrise \
+            "MoonLight {version} couldn't be installed, so Discord starts with MoonLight \
              {running}.\n\nDetails: {err:#}"
          ));
       }
       started.is_ok()
    }
 
-   /// Whether the Discord at `exe` is open with Sunrise loaded.
-   fn with_sunrise(exe: &Path) -> bool {
+   /// Whether the Discord at `exe` is open with MoonLight loaded.
+   fn with_moonlight(exe: &Path) -> bool {
       let mut found = false;
       for (process, pid) in running(exe) {
-         found |= has_module(pid, OsStr::new("sunrise.dll"));
+         found |= has_module(pid, OsStr::new("moonlight.dll"));
          // SAFETY: opened by `running`, closed once.
          unsafe { CloseHandle(process) };
       }
@@ -1649,12 +1657,12 @@ mod windows {
    }
 
    /// Copies the launcher at `me` to `launcher`, and installs what it carries:
-   /// the loader beside it and the plugins into `data`, Sunrise's home.
+   /// the loader beside it and the plugins into `data`, MoonLight's home.
    fn install_self(me: &Path, launcher: &Path, data: &Path) -> misstep::Result<()> {
       let bytes = fs::read(me)?;
       let (bare, payload) = crate::payload::split(&bytes);
       let pid = std::process::id();
-      let fresh = launcher.with_file_name(format!("sunrise.exe.{pid}.new"));
+      let fresh = launcher.with_file_name(format!("moonlight.exe.{pid}.new"));
       fs::write(&fresh, bare).and_then(|()| replace(launcher, &fresh))?;
       let Some(payload) = payload else { return Ok(()) };
       let work = launcher.with_file_name(format!("setup.{pid}"));
@@ -1663,8 +1671,8 @@ mod windows {
          let version = fs::read_to_string(work.join("version.txt"))?;
          crate::payload::add_plugins(&work.join("plugins"), data)?;
          place(
-            &launcher.with_file_name("sunrise.dll"),
-            &work.join("sunrise.dll"),
+            &launcher.with_file_name("moonlight.dll"),
+            &work.join("moonlight.dll"),
             &launcher.with_file_name("version.txt"),
             &version,
          )
@@ -1674,7 +1682,7 @@ mod windows {
    }
 
    /// The Discord build `site`'s newest loader is released with, when
-   /// `build`, the one this start runs, is older. Sunrise downloads that build
+   /// `build`, the one this start runs, is older. MoonLight downloads that build
    /// in the background (`runtime-desktop/src/discord_update.rs`), and the
    /// start that installs it brings the loader too, so a new loader never runs
    /// on the Discord its release replaced. `None` offline or without a pin,
@@ -1689,9 +1697,9 @@ mod windows {
    /// Whether `dll` is a loader that downloads the pinned Discord by itself
    /// (`runtime-desktop/src/discord_update.rs`), and so may be kept until it
    /// has. An older one asks only once, so keeping it after that answer would
-   /// never update Sunrise again.
+   /// never update MoonLight again.
    fn fetches_discord(dll: &Path) -> bool {
-      const MARK: &[u8] = b"sunrise-fetches-discord;";
+      const MARK: &[u8] = b"moonlight-fetches-discord;";
       fs::read(dll).is_ok_and(|bytes| bytes.windows(MARK.len()).any(|window| window == MARK))
    }
 
@@ -1735,10 +1743,10 @@ mod windows {
       if crc32fast::hash(&fs::read(launcher)?) == expected {
          return Ok(false);
       }
-      let fresh = launcher.with_file_name(format!("sunrise.exe.{}.new", std::process::id()));
-      let installed = download(url, &fresh, "Downloading the Sunrise update", 1).and_then(|()| {
+      let fresh = launcher.with_file_name(format!("moonlight.exe.{}.new", std::process::id()));
+      let installed = download(url, &fresh, "Downloading the MoonLight update", 1).and_then(|()| {
          if !is_launcher(&fs::read(&fresh)?, expected) {
-            misstep::bail!("the downloaded sunrise.exe is not the one version.json lists");
+            misstep::bail!("the downloaded moonlight.exe is not the one version.json lists");
          }
          Ok(replace(launcher, &fresh)?)
       });
@@ -1795,7 +1803,7 @@ mod windows {
       Ok(())
    }
 
-   /// Whether `launcher.conf`, which Sunrise's settings write into its home
+   /// Whether `launcher.conf`, which MoonLight's settings write into its home
    /// (`crates/runtime-desktop/src/config.rs`), leaves updates on.
    fn auto_update(local: &Path, app: &Path) -> bool {
       fs::read_to_string(conf_path(local, app)).map_or(true, |text| auto_update_in(&text))
@@ -1852,7 +1860,7 @@ mod windows {
       crc:     u32,
    }
 
-   /// Downloads `sunrise.dll` when the wanted loader's version differs from
+   /// Downloads `moonlight.dll` when the wanted loader's version differs from
    /// the one recorded beside it. A running Discord keeps the old DLL mapped,
    /// which Windows lets us rename but not overwrite.
    fn update(source: &Source<'_>, home: &Path, dll: &Path) -> misstep::Result<()> {
@@ -1863,11 +1871,11 @@ mod windows {
       }
       let expected = source.crc;
       // Per process, so a second launch mid-download writes its own file.
-      let fresh = home.join(format!("sunrise.dll.{}.new", std::process::id()));
+      let fresh = home.join(format!("moonlight.dll.{}.new", std::process::id()));
       // Discord waits on this download. With a DLL to fall back on, a slow one
       // gives up sooner; a first install has nothing else, so it keeps trying.
       let attempts = if dll.is_file() { 1 } else { 3 };
-      if let Err(err) = download(&source.url, &fresh, "Downloading sunrise.dll", attempts) {
+      if let Err(err) = download(&source.url, &fresh, "Downloading moonlight.dll", attempts) {
          let _ = fs::remove_file(&fresh);
          return Err(err);
       }
@@ -1876,7 +1884,7 @@ mod windows {
       // gate with no error.
       if !fs::read(&fresh).is_ok_and(|bytes| is_loader(&bytes, expected)) {
          let _ = fs::remove_file(&fresh);
-         misstep::bail!("the downloaded sunrise.dll doesn't match the one version.json lists");
+         misstep::bail!("the downloaded moonlight.dll doesn't match the one version.json lists");
       }
       place(dll, &fresh, &stamp, version)
    }
@@ -1893,13 +1901,13 @@ mod windows {
          return Err(err.into());
       }
       if let Err(install) = replace(dll, fresh) {
-         // A failed swap must not leave Sunrise without a DLL: the one moved
+         // A failed swap must not leave MoonLight without a DLL: the one moved
          // aside went back into place, and this launch carries on with it.
          let _ = fs::remove_file(fresh);
          if dll.is_file() {
             return Ok(());
          }
-         misstep::bail!("installing sunrise.dll failed: {install}");
+         misstep::bail!("installing moonlight.dll failed: {install}");
       }
       fs::write(stamp, version)?;
       Ok(())
@@ -1911,7 +1919,7 @@ mod windows {
       is_launcher(bytes, expected)
          && bytes
             .windows(16)
-            .any(|window| window == b"sunrise-version:")
+            .any(|window| window == b"moonlight-version:")
    }
 
    /// `"loader": "<version>"` from `version.json`.
@@ -1921,27 +1929,32 @@ mod windows {
       rest.get(..rest.find('"')?)
    }
 
+   /// Drops the login entry `name`. One that isn't there is not an error worth
+   /// reporting.
+   pub fn forget_autostart(name: &str) {
+      /// `HKEY_CURRENT_USER`, a sign-extended predefined handle.
+      const HKEY_CURRENT_USER: isize = 0x8000_0001_u32.cast_signed() as isize;
+      // SAFETY: both strings are NUL-terminated and outlive the call.
+      unsafe {
+         RegDeleteKeyValueW(
+            HKEY_CURRENT_USER,
+            wide(r"Software\Microsoft\Windows\CurrentVersion\Run").as_ptr(),
+            wide(name).as_ptr(),
+         );
+      }
+   }
+
    /// Removes the shortcuts and `home`. Files a running Discord or launcher
    /// still holds stay until they exit, and the user is told so. Discord's
    /// shortcuts go back to the install `asked` names, else the saved one,
    /// else the official installer's.
    fn uninstall(local: &Path, home: &Path, asked: Option<&Path>) {
-      /// `HKEY_CURRENT_USER`, a sign-extended predefined handle.
-      const HKEY_CURRENT_USER: isize = 0x8000_0001_u32.cast_signed() as isize;
       let app = asked
          .and_then(crate::discord::app_in)
          .or_else(|| saved_app(home))
          .unwrap_or_else(|| default_app(local));
-      let _ = crate::shortcuts::sync(&app, &home.join("sunrise.exe"), true);
-      // SAFETY: both strings are NUL-terminated and outlive the call. A
-      // value that isn't there is not an error worth reporting.
-      unsafe {
-         RegDeleteKeyValueW(
-            HKEY_CURRENT_USER,
-            wide(r"Software\Microsoft\Windows\CurrentVersion\Run").as_ptr(),
-            wide("Sunrise").as_ptr(),
-         );
-      }
+      let _ = crate::shortcuts::sync(&app, &home.join("moonlight.exe"), true);
+      forget_autostart("MoonLight");
       match fs::remove_dir_all(home) {
          Err(err) if err.kind() != io::ErrorKind::NotFound => {
             alert(&format!(
@@ -1950,7 +1963,7 @@ mod windows {
                home.display()
             ));
          },
-         _ => inform("Sunrise is uninstalled. Discord itself was not changed."),
+         _ => inform("MoonLight is uninstalled. Discord itself was not changed."),
       }
    }
 
@@ -1996,16 +2009,16 @@ mod windows {
 
       #[test]
       fn reads_listed_crcs() {
-         const EXE: &str = "sunrise-windows-x86_64.exe";
-         const DLL: &str = "sunrise-windows-x86_64.dll";
+         const EXE: &str = "moonlight-windows-x86_64.exe";
+         const DLL: &str = "moonlight-windows-x86_64.dll";
          let manifest = "{\n  \"loader\": \"1\",\n  \"loader_crcs\": {\n    \
-                         \"sunrise-windows-x86_64.dll\": 169525743\n  },\n  \
-                         \"launcher_crcs\": {\n    \"sunrise-linux.sh\": 7,\n    \
-                         \"sunrise-windows-x86_64.exe\": 3735928559\n  },\n  \"plugins\": {}\n}";
+                         \"moonlight-windows-x86_64.dll\": 169525743\n  },\n  \
+                         \"launcher_crcs\": {\n    \"moonlight-linux.sh\": 7,\n    \
+                         \"moonlight-windows-x86_64.exe\": 3735928559\n  },\n  \"plugins\": {}\n}";
          assert_eq!(super::listed_crc(manifest, EXE), Some(0xDEAD_BEEF));
          assert_eq!(super::listed_crc(manifest, DLL), Some(169_525_743));
          assert_eq!(super::listed_crc("{\"loader\": \"1\"}", DLL), None);
-         assert_eq!(super::listed_crc("{\"sunrise-windows-x86_64.exe\": \"x\"}", EXE), None);
+         assert_eq!(super::listed_crc("{\"moonlight-windows-x86_64.exe\": \"x\"}", EXE), None);
       }
 
       #[test]
@@ -2033,10 +2046,10 @@ mod windows {
             Err(std::io::Error::other("HTTP 404")).context("fetching version.json")?;
             Ok(())
          }
-         let err = download().context("Sunrise couldn't download its files.").unwrap_err();
+         let err = download().context("MoonLight couldn't download its files.").unwrap_err();
          assert_eq!(
             super::describe(&err),
-            "Sunrise couldn't download its files.\n\nDetails: fetching version.json: HTTP 404"
+            "MoonLight couldn't download its files.\n\nDetails: fetching version.json: HTTP 404"
          );
          let bare: misstep::Report = std::io::Error::other("no context").into();
          assert_eq!(super::describe(&bare), "no context");
@@ -2055,16 +2068,16 @@ mod windows {
 
       #[test]
       fn replaces_a_file_through_old() {
-         let dir = std::env::temp_dir().join(format!("sunrise-replace-{}", std::process::id()));
+         let dir = std::env::temp_dir().join(format!("moonlight-replace-{}", std::process::id()));
          let _ = std::fs::remove_dir_all(&dir);
          std::fs::create_dir_all(&dir).unwrap();
-         let dest = dir.join("sunrise.exe");
-         let fresh = dir.join("sunrise.exe.1.new");
+         let dest = dir.join("moonlight.exe");
+         let fresh = dir.join("moonlight.exe.1.new");
          std::fs::write(&dest, "old").unwrap();
          std::fs::write(&fresh, "new").unwrap();
          super::replace(&dest, &fresh).unwrap();
          assert_eq!(std::fs::read_to_string(&dest).unwrap(), "new");
-         assert!(!fresh.exists() && !dir.join("sunrise.exe.old").exists());
+         assert!(!fresh.exists() && !dir.join("moonlight.exe.old").exists());
          // Without a fresh file it fails, and the current one goes back.
          assert!(super::replace(&dest, &fresh).is_err());
          assert_eq!(std::fs::read_to_string(&dest).unwrap(), "new");
@@ -2073,11 +2086,11 @@ mod windows {
 
       #[test]
       fn keeps_the_stamp_with_its_dll() {
-         let dir = std::env::temp_dir().join(format!("sunrise-place-{}", std::process::id()));
+         let dir = std::env::temp_dir().join(format!("moonlight-place-{}", std::process::id()));
          let _ = std::fs::remove_dir_all(&dir);
          std::fs::create_dir_all(&dir).unwrap();
-         let dll = dir.join("sunrise.dll");
-         let fresh = dir.join("sunrise.dll.1.new");
+         let dll = dir.join("moonlight.dll");
+         let fresh = dir.join("moonlight.dll.1.new");
          let stamp = dir.join("version.txt");
          let read = |path: &std::path::Path| std::fs::read_to_string(path).unwrap();
          std::fs::write(&dll, "old").unwrap();

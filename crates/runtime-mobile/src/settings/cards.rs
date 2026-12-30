@@ -7,7 +7,7 @@ use std::sync::atomic::{
    Ordering,
 };
 
-use sunrise_ui_mobile::{
+use moonlight_ui_mobile::{
    Prop,
    Props,
    ViewKind,
@@ -15,7 +15,7 @@ use sunrise_ui_mobile::{
    prop,
    templates,
 };
-use sunrise_wire::Value;
+use moonlight_wire::Value;
 
 use crate::settings::{
    Press,

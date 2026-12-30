@@ -1,4 +1,4 @@
-#[derive(sunrise_sdk::Settings)]
+#[derive(moonlight_sdk::Settings)]
 #[expect(dead_code, reason = "the host reads these switches itself")]
 struct Options {
    #[setting(
@@ -22,7 +22,7 @@ struct Options {
 
 struct NoPendingCount;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    platform: "desktop",
    settings: Options,
    grants: [],

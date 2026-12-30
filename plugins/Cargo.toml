@@ -83,7 +83,7 @@ edition = "2024"
 publish = false
 
 [workspace.dependencies]
-sunrise-sdk = { path = "../crates/sdk" }
+moonlight-sdk = { path = "../crates/sdk" }
 
 [profile.release]
 codegen-units = 1

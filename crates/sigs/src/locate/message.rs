@@ -3,7 +3,7 @@
 
 use std::ops::Range;
 
-use sunrise_hook::arm64::Insn;
+use moonlight_hook::arm64::Insn;
 
 use crate::{
    Found,

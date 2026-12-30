@@ -13,16 +13,16 @@ use std::sync::{
    },
 };
 
-use sunrise_runtime::{
+use moonlight_runtime::{
    discord,
    store,
 };
-use sunrise_ui_mobile::{
+use moonlight_ui_mobile::{
    ViewKind,
    get_prop,
    prop,
 };
-use sunrise_wire::{
+use moonlight_wire::{
    Key,
    Value,
 };
@@ -260,7 +260,7 @@ fn message(channel: &str, place: &Place) -> Option<Message> {
 }
 
 fn stored_message(id: &str) -> Option<Message> {
-   let database = store::database(&sunrise_runtime::state()?.files_dir()).ok()?;
+   let database = store::database(&moonlight_runtime::state()?.files_dir()).ok()?;
    let rows = store::query(
       &database,
       "SELECT CAST(v AS TEXT) AS v FROM messages WHERE k LIKE ? LIMIT 1",
@@ -272,7 +272,7 @@ fn stored_message(id: &str) -> Option<Message> {
 
 fn stored_users(ids: &[String]) -> Vec<String> {
    let Some(database) =
-      sunrise_runtime::state().and_then(|state| store::database(&state.files_dir()).ok())
+      moonlight_runtime::state().and_then(|state| store::database(&state.files_dir()).ok())
    else {
       return Vec::new();
    };

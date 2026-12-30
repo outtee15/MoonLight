@@ -1,4 +1,4 @@
-use sunrise_runtime::Gesture;
+use moonlight_runtime::Gesture;
 use plugin_harness::{
    Message,
    scenario,

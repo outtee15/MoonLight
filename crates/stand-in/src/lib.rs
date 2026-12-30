@@ -17,7 +17,7 @@ use std::{
    sync::Mutex,
 };
 
-use sunrise_sigs::{
+use moonlight_sigs::{
    HandlerResult,
    REST_WORDS,
 };

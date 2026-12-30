@@ -9,4 +9,4 @@ crate-type = [ "cdylib" ]
 
 [dependencies]
 base64      = { version = "0.23", default-features = false, features = [ "alloc" ] }
-sunrise-sdk = { workspace = true }
+moonlight-sdk = { workspace = true }

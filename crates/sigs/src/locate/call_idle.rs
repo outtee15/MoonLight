@@ -1,4 +1,4 @@
-//! The timers `sunrise.ui.disableCallIdle` turns off.
+//! The timers `moonlight.ui.disableCallIdle` turns off.
 //!
 //! They are the 3-minute solo DM call disconnect in `ops/calls.rs` and the
 //! guild AFK move and disconnect in `ops-voice/src/guild_afk_timeout.rs`.

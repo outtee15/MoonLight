@@ -1,4 +1,4 @@
-use sunrise_runtime::Tweak;
+use moonlight_runtime::Tweak;
 use plugin_harness::scenario;
 
 scenario!(shows_five_until_set_and_at_most_twenty, |app| {

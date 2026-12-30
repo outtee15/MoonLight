@@ -14,7 +14,7 @@ use jni_sys::{
    jobject,
    jvalue,
 };
-use sunrise_runtime::store::{
+use moonlight_runtime::store::{
    Cell,
    ROW_LIMIT,
    Rows,

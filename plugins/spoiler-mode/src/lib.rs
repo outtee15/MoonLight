@@ -1,11 +1,11 @@
 use std::cell::RefCell;
 
-use exports::sunrise::plugin::{
+use exports::moonlight::plugin::{
    discord_write_handler,
    messages_handler,
    ui_handler,
 };
-use sunrise::plugin::{
+use moonlight::plugin::{
    discord::{
       Interceptor,
       Method,
@@ -42,12 +42,12 @@ use sunrise::plugin::{
       toast,
    },
 };
-use sunrise_sdk::{
+use moonlight_sdk::{
    Api,
    Slot,
 };
 
-#[derive(sunrise_sdk::Settings)]
+#[derive(moonlight_sdk::Settings)]
 struct Options {
    #[setting(
       key = "enabled",
@@ -176,7 +176,7 @@ thread_local! {
 
 struct SpoilerMode;
 
-#[sunrise_sdk::plugin(settings: Options, grants: [discord_write, messages], description: "Adds a toggle to automatically spoiler everything you send", version: "1.4.0", author: "cmdr-chara")]
+#[moonlight_sdk::plugin(settings: Options, grants: [discord_write, messages], description: "Adds a toggle to automatically spoiler everything you send", version: "1.4.0", author: "cmdr-chara")]
 impl Plugin for SpoilerMode {
    async fn init() -> Result<(), String> {
       let saved = storage::get(KEY).is_some_and(|json| json == "true");

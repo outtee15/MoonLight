@@ -28,8 +28,8 @@ const MANIFEST: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?
 fn main() {
    winres::embed(
       winres::Kind::App,
-      "sunrise.exe",
-      "Sunrise launcher for Discord Phoenix",
+      "moonlight.exe",
+      "MoonLight launcher for Discord Phoenix",
       Some(MANIFEST),
    );
 }

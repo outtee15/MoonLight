@@ -1,4 +1,4 @@
-package sunrise:plugin@0.1.0;
+package moonlight:plugin@0.1.0;
 
 /// Handlers name the node, list or decorator that fired by the `tag` it was created with.
 interface ui {

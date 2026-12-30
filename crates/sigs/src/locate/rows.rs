@@ -1,4 +1,4 @@
-//! The member and DM list rows, where `sunrise.ui.addMemberDecoration` draws.
+//! The member and DM list rows, where `moonlight.ui.addMemberDecoration` draws.
 //!
 //! x86 hooks the `Div::child` calls adding the name through islands, arm64
 //! the name closure and the DM row at their entries.
@@ -11,7 +11,7 @@ use iced_x86::{
    OpKind,
    Register,
 };
-use sunrise_hook::arm64::Insn;
+use moonlight_hook::arm64::Insn;
 
 use crate::{
    Found,

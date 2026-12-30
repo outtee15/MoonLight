@@ -6,13 +6,13 @@ use std::{
    slice,
 };
 
-use sunrise_sigs::locate::elements::IdStack;
-use sunrise_themes::elements::selector::{
+use moonlight_sigs::locate::elements::IdStack;
+use moonlight_themes::elements::selector::{
    Level,
    NameSet,
 };
 
-use sunrise_hook::image::Image;
+use moonlight_hook::image::Image;
 
 use crate::gpui::SharedString;
 

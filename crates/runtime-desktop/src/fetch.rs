@@ -5,7 +5,7 @@
 #[cfg(unix)] pub mod curl;
 #[cfg(windows)] mod winhttp;
 
-use sunrise_runtime::fetch::{
+use moonlight_runtime::fetch::{
    FetchError,
    Request,
    Response,

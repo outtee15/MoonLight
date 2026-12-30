@@ -1,7 +1,7 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 
-use sunrise::plugin::{
+use moonlight::plugin::{
    gateway::{
       Filter,
       Payload,
@@ -23,7 +23,7 @@ use sunrise::plugin::{
       decorate,
    },
 };
-use sunrise_sdk::{
+use moonlight_sdk::{
    Decoration,
    Event,
 };
@@ -90,7 +90,7 @@ fn prune(channel_id: u64, user_id: Option<u64>) {
 
 struct TypingIndicator;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    platform: "windows",
    grants: [gateway],
    description: "Shows a typing icon at the end of a channel's row in the channel list while someone types in it (Desktop Phoenix on Windows)",

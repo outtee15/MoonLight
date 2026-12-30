@@ -32,11 +32,11 @@ let
   date = commit.lastModifiedDate;
   part = start: length: builtins.substring start length date;
   stamp = {
-    SUNRISE_VERSION = "${part 0 4}.${part 4 2}.${part 6 2}.${part 8 4}-${
+    MOONLIGHT_VERSION = "${part 0 4}.${part 4 2}.${part 6 2}.${part 8 4}-${
       builtins.substring 0 9 commit.rev
     }";
   }
-  // lib.optionalAttrs prerelease { SUNRISE_PRERELEASE = toString commit.lastModified; };
+  // lib.optionalAttrs prerelease { MOONLIGHT_PRERELEASE = toString commit.lastModified; };
 
   release =
     craneLib: args: install:
@@ -72,8 +72,8 @@ let
           cargo.common
           // cargo.ndk target clangTarget
           // {
-            pname = "sunrise-android-${abi}";
-            cargoExtraArgs = "--locked --target ${target} -p sunrise-loader";
+            pname = "moonlight-android-${abi}";
+            cargoExtraArgs = "--locked --target ${target} -p moonlight-loader";
             # `cargo ndk --link-builtins`.
             preConfigure = ''
               export CARGO_TARGET_${env}_RUSTFLAGS="-C link-arg=$(${cargo.ndkBin}/${clangTarget}28-clang --rtlib=compiler-rt -print-libgcc-file-name)"
@@ -81,7 +81,7 @@ let
           }
         )
         ''
-          install -Dm644 ${dir}/libsunrise.so $out/libsunrise-android-${abi}.so
+          install -Dm644 ${dir}/libmoonlight.so $out/libmoonlight-android-${abi}.so
           install -Dm644 ${dir}/libshadowhook_nothing.so $out/libshadowhook_nothing-${abi}.so
         ''
     )
@@ -97,13 +97,13 @@ let
         cargo.common
         // cargo.windows arch cargo.crtStatic
         // {
-          pname = "sunrise-windows-${arch}";
+          pname = "moonlight-windows-${arch}";
           cargoExtraArgs = "--locked ${members.flags cargo.windowsApps}";
         }
       )
       ''
-        install -Dm644 ${dir}/sunrise.dll $out/sunrise-windows-${arch}.dll
-        install -Dm755 ${dir}/sunrise-inject.exe $out/sunrise-windows-${arch}.exe
+        install -Dm644 ${dir}/moonlight.dll $out/moonlight-windows-${arch}.dll
+        install -Dm755 ${dir}/moonlight-inject.exe $out/moonlight-windows-${arch}.exe
       '';
 
   # Linked against glibc 2.35, Ubuntu 22.04's, so the loader starts anywhere Discord's AppImage does.
@@ -142,7 +142,7 @@ let
       {
         inherit (cargo.common) src version;
         cargoVendorDir = cargo.vendor craneLib;
-        pname = "sunrise-linux-${arch}";
+        pname = "moonlight-linux-${arch}";
         strictDeps = true;
         # sunhook-sys compiles with `clang` by name, and zig links.
         nativeBuildInputs = [
@@ -150,7 +150,7 @@ let
           pkgs.zig
           clang
         ];
-        cargoExtraArgs = "--locked --target ${target} -p sunrise-loader";
+        cargoExtraArgs = "--locked --target ${target} -p moonlight-loader";
         # cargo rejects zigbuild's glibc suffix.
         cargoCheckCommand = "true";
         cargoBuildCommand = "cargo zigbuild --profile release";
@@ -160,7 +160,7 @@ let
         '';
       }
       ''
-        install -Dm644 target/${arch}-unknown-linux-gnu/release/libsunrise.so $out/libsunrise-linux-${arch}.so
+        install -Dm644 target/${arch}-unknown-linux-gnu/release/libmoonlight.so $out/libmoonlight-linux-${arch}.so
       '';
 
   appleLoader =
@@ -189,36 +189,36 @@ let
   steppingStone =
     abi: hash:
     pkgs.fetchurl {
-      url = "https://github.com/outtee15/sunrise/releases/download/v0.5.1/libsunrise-${abi}.so";
+      url = "https://github.com/outtee15/MoonLight/releases/download/v0.5.1/libmoonlight-${abi}.so";
       inherit hash;
     };
 
   committed = lib.fileset.toSource {
     root = ../.;
     fileset = lib.fileset.unions [
-      ../scripts/sunrise-linux.sh
-      ../scripts/sunrise-macos.sh
+      ../scripts/moonlight-linux.sh
+      ../scripts/moonlight-macos.sh
       ../scripts/install-discord.sh
       (lib.fileset.fileFilter (file: lib.hasPrefix "frida-" file.name) ../web/plugins)
     ];
   };
 
-  natives = pkgs.runCommand "sunrise-site-natives" { } ''
+  natives = pkgs.runCommand "moonlight-site-natives" { } ''
     mkdir $out
     cp ${committed}/scripts/* ${committed}/web/plugins/frida-* $out/
     ${lib.concatMapStrings (part: "cp ${part}/* $out/\n") (
       lib.attrValues (lib.filterAttrs (name: _: !lib.hasPrefix "macos" name && name != "ios") parts)
     )}
     ${lib.optionalString (!local) ''
-      cp ${parts.macos-arm64}/lib/libsunrise.dylib $out/libsunrise-macos-arm64.dylib
-      cp ${parts.macos-x86_64}/lib/libsunrise.dylib $out/libsunrise-macos-x86_64.dylib
-      cp ${parts.ios}/lib/libsunrise.dylib $out/libsunrise-ios.dylib
+      cp ${parts.macos-arm64}/lib/libmoonlight.dylib $out/libmoonlight-macos-arm64.dylib
+      cp ${parts.macos-x86_64}/lib/libmoonlight.dylib $out/libmoonlight-macos-x86_64.dylib
+      cp ${parts.ios}/lib/libmoonlight.dylib $out/libmoonlight-ios.dylib
     ''}
-    cp ${steppingStone "arm64" "sha256-TxA8qdo2Pi9UBBC5XmIkVXLMLfEqH4GBrVcTxf/c8Ck="} $out/libsunrise-arm64.so
-    cp ${steppingStone "armv7" "sha256-zF87o8oHdmEAGUA32FpBUT0opbu7eVZHQxnFOYh6fZg="} $out/libsunrise-armv7.so
+    cp ${steppingStone "arm64" "sha256-TxA8qdo2Pi9UBBC5XmIkVXLMLfEqH4GBrVcTxf/c8Ck="} $out/libmoonlight-arm64.so
+    cp ${steppingStone "armv7" "sha256-zF87o8oHdmEAGUA32FpBUT0opbu7eVZHQxnFOYh6fZg="} $out/libmoonlight-armv7.so
     ${lib.optionalString prerelease ''
       # The Windows launcher updates itself only from the latest release, which is always stable.
-      rm $out/sunrise-windows-*.exe
+      rm $out/moonlight-windows-*.exe
     ''}
   '';
 
@@ -233,7 +233,7 @@ let
         release: entries:
         let
           archive = pkgs.fetchurl {
-            url = "https://github.com/outtee15/sunrise/releases/download/${release}/site.tar.gz";
+            url = "https://github.com/outtee15/MoonLight/releases/download/${release}/site.tar.gz";
             inherit (lib.head entries) sha256;
           };
         in
@@ -243,17 +243,17 @@ let
         ''
           mkdir -p work/${release} $out/${release}
           tar xzf ${archive} -C work/${release} --wildcards version.json \
-            'plugins/libsunrise-linux-*.so' 'plugins/libsunrise-macos-*.dylib' 'plugins/sunrise-windows-*.dll'
+            'plugins/libmoonlight-linux-*.so' 'plugins/libmoonlight-macos-*.dylib' 'plugins/moonlight-windows-*.dll'
           cp work/${release}/plugins/* work/${release}/version.json $out/${release}/
         '';
     in
-    pkgs.runCommand "sunrise-old-loaders" { } (
+    pkgs.runCommand "moonlight-old-loaders" { } (
       "mkdir $out\n" + lib.concatStrings (lib.mapAttrsToList unpack releases)
     );
 
   site = packages.plugins.override { inherit natives loaders; };
 in
-pkgs.runCommand "sunrise-site${lib.optionalString prerelease "-prerelease"}"
+pkgs.runCommand "moonlight-site${lib.optionalString prerelease "-prerelease"}"
   {
     nativeBuildInputs = [ pkgs.gnutar ];
     passthru = {
@@ -273,11 +273,11 @@ pkgs.runCommand "sunrise-site${lib.optionalString prerelease "-prerelease"}"
       # Google Safe Browsing flagged the whole site for serving the unsigned launchers, so they ship as
       # release assets, with the Linux loaders, whose release URLs never change bytes for Nix fetches.
       mkdir $out/assets
-      mv web/plugins/sunrise-windows-*.exe $out/assets/
-      cp web/plugins/libsunrise-linux-*.so $out/assets/
+      mv web/plugins/moonlight-windows-*.exe $out/assets/
+      cp web/plugins/libmoonlight-linux-*.so $out/assets/
       # DNS and web filters list the site for the same reason. The Windows launcher reads these from
       # the release when one answers in the site's place (Origin::releases in crates/inject).
-      cp web/plugins/sunrise-windows-*.dll web/version.json $out/assets/
+      cp web/plugins/moonlight-windows-*.dll web/version.json $out/assets/
     ''}
     tar --sort=name --mtime=@${toString commit.lastModified} --owner=0 --group=0 --numeric-owner \
       -cf - -C web pkg plugins version.json discord.json | gzip -9n > $out/site.tar.gz

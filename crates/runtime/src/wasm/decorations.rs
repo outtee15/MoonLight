@@ -22,7 +22,7 @@ use crate::{
    WasmDecorator,
    wasm::{
       Guest,
-      bindings::sunrise::plugin::ui,
+      bindings::moonlight::plugin::ui,
       lock,
       session::{
          Busy,

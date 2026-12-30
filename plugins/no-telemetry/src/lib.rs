@@ -1,7 +1,7 @@
 use std::cell::RefCell;
 
-use exports::sunrise::plugin::discord_write_handler::RequestVerdict;
-use sunrise::plugin::{
+use exports::moonlight::plugin::discord_write_handler::RequestVerdict;
+use moonlight::plugin::{
    discord::{
       Endpoint,
       Interceptor,
@@ -14,7 +14,7 @@ use sunrise::plugin::{
    entities::Body,
 };
 
-#[derive(sunrise_sdk::Settings)]
+#[derive(moonlight_sdk::Settings)]
 struct Options {
    #[setting(
       key = "science",
@@ -32,7 +32,7 @@ struct Options {
    metrics: bool,
 }
 
-#[derive(Clone, Copy, sunrise_sdk::Tag)]
+#[derive(Clone, Copy, moonlight_sdk::Tag)]
 enum Hook {
    Science,
    Metrics,
@@ -44,7 +44,7 @@ thread_local! {
 
 struct NoTelemetry;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    tags: Hook,
    settings: Options,
    grants: [discord_write],

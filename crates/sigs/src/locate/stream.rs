@@ -1,8 +1,8 @@
-//! Go Live quality gates for `sunrise.ui.unlockStreamQuality`.
+//! Go Live quality gates for `moonlight.ui.unlockStreamQuality`.
 
 use std::collections::BTreeSet;
 
-use sunrise_hook::arm64::Insn;
+use moonlight_hook::arm64::Insn;
 
 use crate::{
    Found,

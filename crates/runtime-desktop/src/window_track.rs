@@ -16,7 +16,7 @@ use std::{
    },
 };
 
-use sunrise_sigs::locate::scroll::MouseMove;
+use moonlight_sigs::locate::scroll::MouseMove;
 
 use crate::gpui::{
    RawDiv,
@@ -37,7 +37,7 @@ pub fn install(ix: &crate::located::LazyIndex<'_>) {
       return;
    }
    match crate::located::get("scroll::mouse_move", || {
-      sunrise_sigs::locate::scroll::mouse_move(ix)
+      moonlight_sigs::locate::scroll::mouse_move(ix)
    }) {
       Ok(moves) => {
          let _ = MOVES.set(moves);

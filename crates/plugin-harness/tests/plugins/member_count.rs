@@ -1,4 +1,4 @@
-use sunrise_runtime::Decoration;
+use moonlight_runtime::Decoration;
 use plugin_harness::{
    App,
    scenario,

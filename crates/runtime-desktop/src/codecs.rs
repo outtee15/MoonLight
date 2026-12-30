@@ -17,12 +17,12 @@ use std::{
    sync::OnceLock,
 };
 
-use sunrise_hook::image::Image;
-use sunrise_runtime::codecs::{
+use moonlight_hook::image::Image;
+use moonlight_runtime::codecs::{
    self,
    Codec,
 };
-use sunrise_sigs::locate::codecs::CodecList;
+use moonlight_sigs::locate::codecs::CodecList;
 
 use crate::discord::RawVec;
 
@@ -37,7 +37,7 @@ static HOOKED: OnceLock<(SerializeFn, CodecList)> = OnceLock::new();
 
 pub fn install(image: &Image<'static>, ix: &crate::located::LazyIndex<'_>) {
    let found = match crate::located::get("codecs::codec_list", || {
-      sunrise_sigs::locate::codecs::codec_list(ix)
+      moonlight_sigs::locate::codecs::codec_list(ix)
    }) {
       Ok(found) => found,
       Err(err) => {

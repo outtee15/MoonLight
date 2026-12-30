@@ -1,4 +1,4 @@
-use sunrise_runtime::Tweak;
+use moonlight_runtime::Tweak;
 use plugin_harness::scenario;
 
 scenario!(swaps_discords_window_buttons_for_the_system_titlebar, |app| {

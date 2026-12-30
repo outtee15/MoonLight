@@ -1,6 +1,6 @@
 //! Plugin decorations keyed by user id for Desktop Phoenix: the member list
-//! and DM list (`sunrise.ui.addMemberDecoration`) and message headers
-//! (`sunrise.ui.addMessageHeaderDecoration`, drawn by [`crate::headers`]).
+//! and DM list (`moonlight.ui.addMemberDecoration`) and message headers
+//! (`moonlight.ui.addMessageHeaderDecoration`, drawn by [`crate::headers`]).
 //!
 //! In the member list's row renderer, the function formatting `member-{}-{}`
 //! found by [`rows::member_row`], the calls adding the member's name to its
@@ -21,9 +21,9 @@ use std::{
    },
 };
 
-use sunrise_hook::image::Image;
-use sunrise_runtime::Decoration;
-use sunrise_sigs::locate::{
+use moonlight_hook::image::Image;
+use moonlight_runtime::Decoration;
+use moonlight_sigs::locate::{
    Frame,
    rows::{
       self,
@@ -35,9 +35,9 @@ use sunrise_sigs::locate::{
 };
 
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
-use sunrise_hook::arm64 as member_hook;
+use moonlight_hook::arm64 as member_hook;
 #[cfg(x86_desktop)]
-use sunrise_hook::x86 as member_hook;
+use moonlight_hook::x86 as member_hook;
 #[cfg(any(x86_desktop, target_os = "macos"))]
 use crate::redraw::{self, Target};
 use crate::{
@@ -168,7 +168,7 @@ impl Decorations {
          .place
          .wasm()
          .iter()
-         .any(|&(decoration, _)| sunrise_runtime::wasm_decorates(decoration))
+         .any(|&(decoration, _)| moonlight_runtime::wasm_decorates(decoration))
    }
 
    /// Forgets what was drawn for `id`, or for every item, so wasm decorators
@@ -234,9 +234,9 @@ impl Decorations {
       self.worker.get_or_init(|| {
          let (tx, rx) = mpsc::channel::<u64>();
          let name = match self.place {
-            Place::Members => "sunrise-members",
-            Place::Headers => "sunrise-headers",
-            Place::Channels => "sunrise-channels",
+            Place::Members => "moonlight-members",
+            Place::Headers => "moonlight-headers",
+            Place::Channels => "moonlight-channels",
          };
          let _ = std::thread::Builder::new()
             .name(name.to_owned())
@@ -261,13 +261,13 @@ impl Decorations {
                      let mut items = if partial {
                         Vec::new()
                      } else {
-                        sunrise_runtime::engine().map_or_default(|engine| {
+                        moonlight_runtime::engine().map_or_default(|engine| {
                            crate::js::ui::render_decorations(&engine, self.place, uid)
                         })
                      };
                      for &(decoration, side) in self.place.wasm() {
                         items.extend(
-                           sunrise_runtime::wasm_decorate(decoration, uid)
+                           moonlight_runtime::wasm_decorate(decoration, uid)
                               .into_iter()
                               .map(|rendered| RenderedAccessory::from_wasm(&rendered, side)),
                         );
@@ -339,7 +339,7 @@ impl Decorations {
          let mut wasm_items = Vec::new();
          let mut complete = true;
          for &(decoration, side) in self.place.wasm() {
-            let Some(rendered) = sunrise_runtime::wasm_try_decorate(decoration, user_id) else {
+            let Some(rendered) = moonlight_runtime::wasm_try_decorate(decoration, user_id) else {
                complete = false;
                break;
             };
@@ -483,7 +483,7 @@ pub fn install(image: &Image<'static>, ix: &crate::located::LazyIndex<'_>) {
 
 #[cfg(any(x86_desktop, target_os = "macos"))]
 fn install_member_capture(image: &Image<'static>, func: usize, window: usize) {
-   static HOOK: OnceLock<sunrise_hook::Observed> = OnceLock::new();
+   static HOOK: OnceLock<moonlight_hook::Observed> = OnceLock::new();
    // SAFETY: the locator identifies the outer member renderer's entry and the
    // Window it uses. The observer stub preserves the whole native call.
    match unsafe { member_hook::observe(image, func, capture_member, window) } {
@@ -526,7 +526,7 @@ extern "C" fn capture_member(slot: usize, regs: &member_hook::Regs) {
 /// through a pointer slot in ELF builds.
 pub fn callee_at(image: &Image<'_>, site: usize) -> Option<usize> {
    let code = image.read(site, 6).or_else(|| image.read(site, 5))?;
-   sunrise_hook::x86::call_target(image, code, site).map(|(_, callee)| callee)
+   moonlight_hook::x86::call_target(image, code, site).map(|(_, callee)| callee)
 }
 
 static ORIG_DM_CHILD: OnceLock<NameChildFn> = OnceLock::new();
@@ -565,7 +565,7 @@ fn install_dm(
    // SAFETY: `target` is the call's own `Div::child`, stored before the call
    // can reach the detour.
    let _ = ORIG_DM_CHILD.set(unsafe { std::mem::transmute::<usize, NameChildFn>(target) });
-   let island = frame.island(sunrise_hook::x86::Abi::of(image).arg(3));
+   let island = frame.island(moonlight_hook::x86::Abi::of(image).arg(3));
    // SAFETY: as in `install_name`.
    match unsafe { image.hook_call(site, &island, dm_child_detour as *const () as usize) } {
       Ok(_) => log::info!("desktop members: hooked the DM name @ {site:#x}"),
@@ -646,7 +646,7 @@ fn install_name(
 ) {
    CLOSURE_SLOT.store(closure_slot.unwrap_or(ENV_IS_FRAME), Ordering::Release);
    ENV_USER_ID.store(env, Ordering::Release);
-   let island = frame.island(sunrise_hook::x86::Abi::of(image).arg(3));
+   let island = frame.island(moonlight_hook::x86::Abi::of(image).arg(3));
    for &site in sites {
       let Some(target) = callee_at(image, site) else {
          continue;
@@ -700,7 +700,7 @@ fn install_builder(
    stack_args: usize,
    adds: &[usize],
 ) {
-   let registers = sunrise_hook::x86::Abi::of(image).arg_regs().len();
+   let registers = moonlight_hook::x86::Abi::of(image).arg_regs().len();
    if registers + stack_args > 8 {
       log::warn!(
          "desktop members: the member name builder reads {stack_args} stack arguments, skipping"
@@ -764,7 +764,7 @@ fn install_node_row(image: &Image<'static>, row: rows::NodeRow) {
    // SAFETY: `target` is the call's own two-argument add, stored before the
    // call can reach the detour.
    let _ = ORIG_NODE_ADD.set(unsafe { std::mem::transmute::<usize, AddNameFn>(target) });
-   let island = row.frame.island(sunrise_hook::x86::Abi::of(image).arg(2));
+   let island = row.frame.island(moonlight_hook::x86::Abi::of(image).arg(2));
    // SAFETY: runs from `prepare` before Discord threads execute; the island
    // only sets the third argument register, which the add does not read.
    match unsafe { image.hook_call(row.add, &island, node_add_detour as *const () as usize) } {
@@ -1000,8 +1000,8 @@ mod arm64 {
          .iter()
          .filter_map(|&site| {
             let word = u32::from_le_bytes(image.read(site, 4)?.try_into().ok()?);
-            match sunrise_hook::arm64::decode(word, site) {
-               sunrise_hook::arm64::Insn::Bl { target } => Some(target),
+            match moonlight_hook::arm64::decode(word, site) {
+               moonlight_hook::arm64::Insn::Bl { target } => Some(target),
                _ => None,
             }
          })

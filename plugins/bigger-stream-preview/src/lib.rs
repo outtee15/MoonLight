@@ -3,7 +3,7 @@ use std::{
    collections::HashMap,
 };
 
-use sunrise::plugin::{
+use moonlight::plugin::{
    discord::get,
    gateway::{
       Filter,
@@ -34,9 +34,9 @@ use sunrise::plugin::{
       toast,
    },
 };
-use sunrise_sdk::Event;
+use moonlight_sdk::Event;
 
-#[derive(Clone, Copy, PartialEq, Eq, sunrise_sdk::Tag)]
+#[derive(Clone, Copy, PartialEq, Eq, moonlight_sdk::Tag)]
 enum Hook {
    Voice,
    Supplemental,
@@ -159,7 +159,7 @@ async fn show(user: u64) {
 
 struct BiggerStreamPreview;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    platform: "desktop",
    grants: [gateway, discord_read],
    description: "Opens the preview of someone's stream full size from the menu on them (Desktop)",

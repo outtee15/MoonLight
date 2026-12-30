@@ -1,7 +1,7 @@
 use std::cell::RefCell;
 
-use exports::sunrise::plugin::messages_handler::Verdict;
-use sunrise::plugin::{
+use exports::moonlight::plugin::messages_handler::Verdict;
+use moonlight::plugin::{
    host::{
       local_offset,
       now,
@@ -82,7 +82,7 @@ fn stamp(text: &str) -> Option<String> {
 
 struct SendTimestamps;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    grants: [messages],
    description: "Turns a time in backticks, like `13:37` or `1:37pm`, into a Discord timestamp when you send it",
    version: "1.0.0",

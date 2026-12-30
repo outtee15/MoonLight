@@ -1,4 +1,4 @@
-use sunrise_runtime::Tweak;
+use moonlight_runtime::Tweak;
 use plugin_harness::scenario;
 
 scenario!(puts_the_favorite_star_on_media, |app| {

@@ -26,7 +26,7 @@ resolver = "3"
 [workspace.package]
 edition = "2024"
 license = "EUPL-1.2"
-version = "0.9.3"
+version = "0.10.0"
 
 [workspace.dependencies]
 android_logger          = { default-features = false, version = "0.15" }
@@ -47,15 +47,15 @@ memchr                  = "2"
 misstep                 = { features = [ "panic-hook", "pretty" ], version = "0.4.1" }
 object                  = { default-features = false, features = [ "elf", "macho", "pe", "read_core", "std" ], version = "0.41" }
 patcher                 = { path = "crates/patcher" }
-sunrise-hook            = { path = "crates/hook" }
-sunrise-runtime         = { path = "crates/runtime" }
-sunrise-runtime-desktop = { path = "crates/runtime-desktop" }
-sunrise-runtime-mobile  = { path = "crates/runtime-mobile" }
-sunrise-sigs            = { path = "crates/sigs" }
-sunrise-themes          = { path = "crates/themes" }
-sunrise-ui-desktop      = { path = "crates/ui-desktop" }
-sunrise-ui-mobile       = { path = "crates/ui-mobile" }
-sunrise-wire            = { path = "crates/wire" }
+moonlight-hook            = { path = "crates/hook" }
+moonlight-runtime         = { path = "crates/runtime" }
+moonlight-runtime-desktop = { path = "crates/runtime-desktop" }
+moonlight-runtime-mobile  = { path = "crates/runtime-mobile" }
+moonlight-sigs            = { path = "crates/sigs" }
+moonlight-themes          = { path = "crates/themes" }
+moonlight-ui-desktop      = { path = "crates/ui-desktop" }
+moonlight-ui-mobile       = { path = "crates/ui-mobile" }
+moonlight-wire            = { path = "crates/wire" }
 pound                   = "0.6.2"
 proc-macro2             = "1"
 quote                   = "1"

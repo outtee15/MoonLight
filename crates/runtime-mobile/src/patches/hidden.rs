@@ -1,4 +1,4 @@
-//! `sunrise.ui.hide`: keeps `hidden: true` on the nodes plugins hide.
+//! `moonlight.ui.hide`: keeps `hidden: true` on the nodes plugins hide.
 
 use std::{
    collections::HashSet,
@@ -8,12 +8,12 @@ use std::{
    },
 };
 
-use sunrise_ui_mobile::{
+use moonlight_ui_mobile::{
    Op,
    get_prop,
    prop,
 };
-use sunrise_wire::Value;
+use moonlight_wire::Value;
 
 use crate::patches::{
    ACTIVE,

@@ -3,8 +3,8 @@ use std::{
    collections::VecDeque,
 };
 
-use exports::sunrise::plugin::rewrite_handler;
-use sunrise::plugin::{
+use exports::moonlight::plugin::rewrite_handler;
+use moonlight::plugin::{
    discord::{
       Interceptor,
       Method,
@@ -38,7 +38,7 @@ use sunrise::plugin::{
    rewrite::intercept,
    ui::toast,
 };
-use sunrise_sdk::{
+use moonlight_sdk::{
    Api,
    Event,
 };
@@ -47,7 +47,7 @@ const OWN_MESSAGES_MAX: usize = 512;
 const TOP_UP_PAGES: usize = 3;
 const TOP_UP_BUDGET_MS: u64 = 2500;
 
-#[derive(Clone, sunrise_sdk::Settings)]
+#[derive(Clone, moonlight_sdk::Settings)]
 struct Options {
    #[setting(
       key = "blockedWords",
@@ -395,7 +395,7 @@ async fn full_page(
       }
       let next_anchor = anchor?;
       let response =
-         sunrise::plugin::discord::get(format!("{channel_path}?limit=100&{direction}={next_anchor}"))
+         moonlight::plugin::discord::get(format!("{channel_path}?limit=100&{direction}={next_anchor}"))
             .await
             .ok()?;
       if !(200..300).contains(&response.status) {
@@ -437,7 +437,7 @@ async fn full_page(
    Some(kept)
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, sunrise_sdk::Tag)]
+#[derive(Clone, Copy, PartialEq, Eq, moonlight_sdk::Tag)]
 enum Hook {
    MessageCreate,
    MessageUpdate,
@@ -447,7 +447,7 @@ enum Hook {
 
 struct BlockKeywords;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    tags: Hook,
    settings: Options,
    grants: [rewrite, discord_write],
@@ -516,7 +516,7 @@ impl Plugin for BlockKeywords {
       tag: Hook,
       request: Request,
       status: u16,
-      body: &sunrise::plugin::entities::Body,
+      body: &moonlight::plugin::entities::Body,
    ) -> Option<Response> {
       if tag != Hook::MessagesGet || !(200..300).contains(&status) {
          return None;

@@ -1,5 +1,5 @@
-//! The host side of `sunrise:plugin/entities`: typed views into a payload the
-//! host parsed once. A view is a path into the shared document, so fields a
+//! The host side of `moonlight:plugin/entities`: typed views into a payload
+//! parsed once. A view is a path into the shared document, so fields a
 //! plugin never names pass through as Discord sent them.
 
 use std::{
@@ -27,7 +27,7 @@ use wasmtime::component::Resource;
 
 use crate::wasm::{
    Guest,
-   bindings::sunrise::plugin::entities::{
+   bindings::moonlight::plugin::entities::{
       self,
       AttachmentFlags,
       EditError,

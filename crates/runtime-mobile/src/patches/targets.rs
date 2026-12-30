@@ -1,4 +1,4 @@
-use sunrise_ui_mobile::{
+use moonlight_ui_mobile::{
    Node,
    Prop,
    Props,
@@ -11,7 +11,7 @@ use sunrise_ui_mobile::{
    prop,
    templates,
 };
-use sunrise_wire::Value;
+use moonlight_wire::Value;
 
 use crate::patches::{
    Contribution,
@@ -970,7 +970,7 @@ pub fn text(props: &Props, rendered: &Rendered) -> Draft {
 
 #[cfg(test)]
 mod tests {
-   use sunrise_ui_mobile::Op;
+   use moonlight_ui_mobile::Op;
 
    use super::*;
 

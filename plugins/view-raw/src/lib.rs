@@ -1,7 +1,7 @@
 use std::cell::RefCell;
 
-use exports::sunrise::plugin::ui_handler::Event;
-use sunrise::plugin::{
+use exports::moonlight::plugin::ui_handler::Event;
+use moonlight::plugin::{
    entities::Message,
    log::{
       Level,
@@ -29,7 +29,7 @@ use sunrise::plugin::{
    },
 };
 
-#[derive(Clone, Copy, PartialEq, Eq, sunrise_sdk::Tag)]
+#[derive(Clone, Copy, PartialEq, Eq, moonlight_sdk::Tag)]
 enum Hook {
    Root,
    CopyRaw,
@@ -83,7 +83,7 @@ fn button(label: &str, tag: Hook) -> Result<Node, String> {
    .map_err(|err| err.name().to_owned())
 }
 
-fn show(message: &sunrise::plugin::json::Value) -> Result<(), String> {
+fn show(message: &moonlight::plugin::json::Value) -> Result<(), String> {
    let json = message.to_pretty_text();
    let raw = message
       .get("content")
@@ -156,7 +156,7 @@ fn show(message: &sunrise::plugin::json::Value) -> Result<(), String> {
 
 struct ViewRaw;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    grants: [],
    tags: Hook,
    description: "Opens a message's raw text and JSON in a viewer",
@@ -180,7 +180,7 @@ impl Plugin for ViewRaw {
       Ok(())
    }
 
-   async fn ui_event(tag: Hook, event: Event, _place: sunrise::plugin::types::Place) {
+   async fn ui_event(tag: Hook, event: Event, _place: moonlight::plugin::types::Place) {
       if matches!(event, Event::Dismissed) && tag == Hook::Root {
          PAGE.set(None);
          return;
@@ -214,7 +214,7 @@ impl Plugin for ViewRaw {
 
    async fn message_action(_tag: Hook, _child: Option<u32>, message: &Message) {
       let found = message.json();
-      if found.kind() != sunrise::plugin::json::Kind::Object {
+      if found.kind() != moonlight::plugin::json::Kind::Object {
          toast("Message is not cached, nothing to show");
          return;
       }

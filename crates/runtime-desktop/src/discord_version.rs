@@ -1,6 +1,6 @@
 //! Warns when Discord is not a build `web/discord.json` lists for this OS
 //! (`discord_pins`), older or newer, since the locators were checked on
-//! those builds. Where Sunrise can download the pinned build, the offer to
+//! those builds. Where MoonLight can download the pinned build, the offer to
 //! (`discord_prompt`) takes the warning's place.
 
 use std::{
@@ -9,7 +9,7 @@ use std::{
    time::Duration,
 };
 
-use sunrise_runtime::update::Channel;
+use moonlight_runtime::update::Channel;
 
 use crate::{
    discord_pins,
@@ -76,7 +76,7 @@ pub fn check() {
    let Some(supported) = pins.tested().first().map(|&version| version.to_owned()) else {
       return;
    };
-   // Sunrise can put the tested build in place of this one, older or newer.
+   // MoonLight can put the tested build in place of this one, older or newer.
    #[cfg(any(windows, target_os = "linux"))]
    let installable = pins.pin.filter(|_| crate::discord_update::can_download());
    #[cfg(not(any(windows, target_os = "linux")))]
@@ -90,11 +90,11 @@ pub fn check() {
    if dismissed(&supported) {
       return;
    }
-   let body = format!("Running {installed}, Sunrise is tested with {supported}. {advice}");
+   let body = format!("Running {installed}, MoonLight is tested with {supported}. {advice}");
    let actions = actions(prerelease, installable.as_ref(), supported);
    // Stays until closed, and comes back each start until it is dismissed.
    let notice = Notice {
-      source: "Sunrise".to_owned(),
+      source: "MoonLight".to_owned(),
       title: title.to_owned(),
       body: Some(body.clone()),
       accent: Some(WARNING),
@@ -105,7 +105,7 @@ pub fn check() {
    };
    // This runs at startup, which can beat the banner hook.
    if notices::show_when_ready(notice, Duration::from_secs(60)).is_none() {
-      sunrise_ui_desktop::notify(title, Some(&body));
+      moonlight_ui_desktop::notify(title, Some(&body));
    }
 }
 
@@ -120,14 +120,14 @@ fn wording(
    match order {
       Some(Ordering::Greater) if prerelease => {
          (
-            "Discord is newer than Sunrise Stable supports",
+            "Discord is newer than MoonLight Stable supports",
             if installable {
                format!(
-                  "Sunrise Prerelease is tested with this build. Switch to it, or install \
+                  "MoonLight Prerelease is tested with this build. Switch to it, or install \
                    Discord {supported} to stay on Stable."
                )
             } else {
-               "Sunrise Prerelease is tested with this build. Switch to it to keep every \
+               "MoonLight Prerelease is tested with this build. Switch to it to keep every \
                 feature on."
                   .to_owned()
             },
@@ -135,7 +135,7 @@ fn wording(
       },
       Some(Ordering::Less) => {
          (
-            "Discord is older than Sunrise supports",
+            "Discord is older than MoonLight supports",
             if installable {
                format!("Install Discord {supported} to update it.")
             } else {
@@ -145,7 +145,7 @@ fn wording(
       },
       Some(Ordering::Greater) => {
          (
-            "Discord is newer than Sunrise supports",
+            "Discord is newer than MoonLight supports",
             if installable {
                format!(
                   "Some features may not work on this build. Install Discord {supported} to go \
@@ -158,7 +158,7 @@ fn wording(
       },
       Some(Ordering::Equal) | None => {
          (
-            "Discord is not a build Sunrise supports",
+            "Discord is not a build MoonLight supports",
             "Some features may not work.".to_owned(),
          )
       },
@@ -166,7 +166,7 @@ fn wording(
 }
 
 /// Switch to Prerelease when it is tested with this build, Install where
-/// Sunrise can put the tested build in place, and Don't show again.
+/// MoonLight can put the tested build in place, and Don't show again.
 fn actions(
    prerelease: bool,
    installable: Option<&discord_pins::Pin>,
@@ -193,17 +193,17 @@ fn actions(
    actions
 }
 
-/// In Sunrise's home, the tested build whose banner was dismissed for good.
+/// In MoonLight's home, the tested build whose banner was dismissed for good.
 const DISMISSED: &str = "discord-build-notice.dismissed";
 
 fn dismissed(supported: &str) -> bool {
-   sunrise_runtime::state().is_some_and(|state| {
+   moonlight_runtime::state().is_some_and(|state| {
       std::fs::read_to_string(state.home.join(DISMISSED)).is_ok_and(|text| text.trim() == supported)
    })
 }
 
 fn dismiss(supported: &str) {
-   if let Some(state) = sunrise_runtime::state()
+   if let Some(state) = moonlight_runtime::state()
       && let Err(err) = std::fs::write(state.home.join(DISMISSED), supported)
    {
       log::info!("discord version: {DISMISSED}: {err}");
@@ -217,7 +217,7 @@ fn install(pin: discord_pins::Pin) {
    use crate::discord_update;
    crate::discord_prompt::follow();
    if !discord_update::download_distro(discord_update::Distro::replacing(pin)) {
-      sunrise_ui_desktop::toast("A Discord download is already running.");
+      moonlight_ui_desktop::toast("A Discord download is already running.");
    }
 }
 
@@ -231,7 +231,7 @@ fn record_appimage() {
    let Some(image) = std::env::var_os("APPIMAGE") else {
       return;
    };
-   let (Some(build), Some(state)) = (appimage_version(), sunrise_runtime::state()) else {
+   let (Some(build), Some(state)) = (appimage_version(), moonlight_runtime::state()) else {
       return;
    };
    let Some(stamp) = std::fs::metadata(&image).ok().and_then(|meta| {
@@ -262,13 +262,13 @@ fn compare(installed: &str, supported: &str) -> Option<Ordering> {
 
 /// The `AppImage`'s version, from the desktop entry its runtime mounts at
 /// `APPDIR`, the version `scripts/install-discord.sh` recorded, or the one a
-/// distribution's package sets in `SUNRISE_DISCORD_VERSION`.
+/// distribution's package sets in `MOONLIGHT_DISCORD_VERSION`.
 #[cfg(target_os = "linux")]
 pub fn installed() -> Option<String> {
    appimage_version()
       .or_else(crate::discord_update::managed_version)
       .or_else(|| {
-         std::env::var("SUNRISE_DISCORD_VERSION")
+         std::env::var("MOONLIGHT_DISCORD_VERSION")
             .ok()
             .filter(|version| !version.is_empty())
       })
@@ -323,7 +323,7 @@ pub fn installed() -> Option<String> {
    }
    let bundle: Bundle = serde_json::from_slice(&output.stdout).ok()?;
    // Package 2.0.2 and later carry the whole version in the build number
-   // (2.0.100825 in both), as `sunrise-macos.sh` reads it too.
+   // (2.0.100825 in both), as `moonlight-macos.sh` reads it too.
    Some(if bundle.build.contains('.') {
       bundle.build
    } else {

@@ -27,8 +27,8 @@ use std::{
    },
 };
 
-use sunrise_runtime::FolderAct;
-use sunrise_sigs::locate::{
+use moonlight_runtime::FolderAct;
+use moonlight_sigs::locate::{
    folder_toggle::{
       FolderToggle,
       Selected,

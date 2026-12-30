@@ -1,10 +1,10 @@
 use std::cell::RefCell;
 
-use sunrise::plugin::tweaks::{
+use moonlight::plugin::tweaks::{
    Held,
    take,
 };
-use sunrise_sdk::Tweak;
+use moonlight_sdk::Tweak;
 
 thread_local! {
    static HELD: RefCell<Option<Held>> = const { RefCell::new(None) };
@@ -12,7 +12,7 @@ thread_local! {
 
 struct FavoriteAnything;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    platform: ["android", "ios", "windows-x86_64", "linux-x86_64"],
    grants: [],
    description: "Adds the GIF favorite star to images, image links and videos (Windows, x86-64 Linux, Android and iOS media viewer)",

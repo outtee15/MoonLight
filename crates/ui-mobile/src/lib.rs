@@ -2,7 +2,7 @@
 //! Phoenix's own settings layouts.
 //!
 //! A batch is a version byte followed by ops until the end of the buffer. Op
-//! values use the bridge's tagged format from `sunrise_wire`.
+//! values use the bridge's tagged format from `moonlight_wire`.
 
 use std::{
    fmt,
@@ -10,7 +10,7 @@ use std::{
    sync::OnceLock,
 };
 
-use sunrise_wire::{
+use moonlight_wire::{
    DecodeError as WireError,
    Key,
    Reader,
@@ -708,7 +708,7 @@ pub fn resolve_word_patches(ops: &mut [Op]) -> bool {
 }
 
 /// Why Discord would reject `ops`, checked the way its decoder reads them, or
-/// `None`. For batches Sunrise rewrote, before they reach Discord.
+/// `None`. For batches MoonLight rewrote, before they reach Discord.
 #[must_use]
 pub fn rejected(ops: &[Op]) -> Option<&'static str> {
    const PAST: &str = "a word patch points past its list";

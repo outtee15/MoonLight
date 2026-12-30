@@ -1,4 +1,4 @@
-//! `sunrise.discord.onRequest` and `onResponse`, hooks on Phoenix's own API
+//! `moonlight.discord.onRequest` and `onResponse`, hooks on Phoenix's own API
 //! traffic.
 
 use std::sync::{
@@ -34,7 +34,7 @@ use crate::{
 };
 
 impl Engine {
-   /// Runs matching `sunrise.discord.onRequest` hooks (sync or async) on an
+   /// Runs matching `moonlight.discord.onRequest` hooks (sync or async) on an
    /// outgoing Discord API request, settling their action on `verdict`.
    pub fn intercept_request(
       &self,
@@ -56,7 +56,7 @@ impl Engine {
       self.with(|ctx| run_request_chain(&ctx, chain));
    }
 
-   /// Runs matching `sunrise.discord.onResponse` hooks (sync or async) on an
+   /// Runs matching `moonlight.discord.onResponse` hooks (sync or async) on an
    /// incoming Discord API reply, sending the final body through `done`.
    pub fn intercept_response(
       &self,

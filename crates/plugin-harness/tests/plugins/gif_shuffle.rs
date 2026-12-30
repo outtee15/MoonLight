@@ -1,4 +1,4 @@
-use sunrise_runtime::MountSlot;
+use moonlight_runtime::MountSlot;
 use plugin_harness::{
    Api,
    scenario,

@@ -60,7 +60,7 @@ pub fn install(ix: &crate::located::LazyIndex<'_>) {
       if crate::X86_CODE {
          Some(func)
       } else {
-         sunrise_hook::image::sret_caller(func)
+         moonlight_hook::image::sret_caller(func)
       }
    };
    let (Some(build), Some(into_any)) = (thunk(found.build), thunk(found.into_any)) else {

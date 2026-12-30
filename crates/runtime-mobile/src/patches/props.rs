@@ -1,4 +1,4 @@
-//! Declarative prop patches from `sunrise.ui.patchProps`.
+//! Declarative prop patches from `moonlight.ui.patchProps`.
 
 use std::{
    collections::{
@@ -15,7 +15,7 @@ use std::{
    },
 };
 
-use sunrise_ui_mobile::{
+use moonlight_ui_mobile::{
    Op,
    Prop,
    Props,
@@ -23,7 +23,7 @@ use sunrise_ui_mobile::{
    mirror::Created,
    set_prop,
 };
-use sunrise_wire::Value;
+use moonlight_wire::Value;
 
 use crate::patches::{
    ACTIVE,
@@ -51,7 +51,7 @@ pub enum PatchTarget {
    List,
 }
 
-/// Registers a declarative Rust-side prop patch (`sunrise.ui.patchProps`).
+/// Registers a declarative Rust-side prop patch (`moonlight.ui.patchProps`).
 #[expect(
    clippy::too_many_arguments,
    reason = "each argument is one field of the rule, named at its call sites"

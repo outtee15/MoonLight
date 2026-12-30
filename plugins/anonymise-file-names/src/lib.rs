@@ -3,8 +3,8 @@ use std::cell::{
    RefCell,
 };
 
-use exports::sunrise::plugin::discord_write_handler;
-use sunrise::plugin::{
+use exports::moonlight::plugin::discord_write_handler;
+use moonlight::plugin::{
    discord::{
       Interceptor,
       Method,
@@ -15,19 +15,19 @@ use sunrise::plugin::{
    entities::Body,
    host::now,
 };
-use sunrise_sdk::Api;
+use moonlight_sdk::Api;
 
 const ALPHABET: &[u8; 36] = b"0123456789abcdefghijklmnopqrstuvwxyz";
 const MAX_PART_LEN: usize = 64;
 
-#[derive(Clone, Copy, sunrise_sdk::Tag)]
+#[derive(Clone, Copy, moonlight_sdk::Tag)]
 enum Hook {
    Upload,
    Message,
    Edit,
 }
 
-#[derive(Clone, Copy, sunrise_sdk::Choice)]
+#[derive(Clone, Copy, moonlight_sdk::Choice)]
 enum MethodKind {
    #[choice(value = "random", label = "Random characters")]
    Random,
@@ -37,7 +37,7 @@ enum MethodKind {
    Timestamp,
 }
 
-#[derive(sunrise_sdk::Settings)]
+#[derive(moonlight_sdk::Settings)]
 struct Options {
    #[setting(
       key = "method",
@@ -227,7 +227,7 @@ fn rename_message_attachments(body: &Body) {
 
 struct AnonymiseFileNames;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    tags: Hook,
    settings: Options,
    grants: [discord_write],

@@ -10,8 +10,8 @@ use std::{
    },
 };
 
-use exports::sunrise::plugin::rewrite_handler;
-use sunrise::plugin::{
+use exports::moonlight::plugin::rewrite_handler;
+use moonlight::plugin::{
    discord::{
       Interceptor,
       Method,
@@ -51,7 +51,7 @@ use sunrise::plugin::{
       take,
    },
 };
-use sunrise_sdk::{
+use moonlight_sdk::{
    Api,
    Event,
    Tweak,
@@ -66,7 +66,7 @@ const PENDING_MAX: usize = 500;
 // what the cache has and never a request of the plugin's own.
 const ASK_MAX: usize = 3;
 
-#[derive(Clone, Copy, PartialEq, Eq, sunrise_sdk::Tag)]
+#[derive(Clone, Copy, PartialEq, Eq, moonlight_sdk::Tag)]
 enum Hook {
    MessageCreate,
    MessageUpdate,
@@ -77,7 +77,7 @@ enum Hook {
    Lookup,
 }
 
-#[derive(Clone, sunrise_sdk::FromJson, sunrise_sdk::ToJson)]
+#[derive(Clone, moonlight_sdk::FromJson, moonlight_sdk::ToJson)]
 struct User {
    id:            String,
    username:      String,
@@ -88,7 +88,7 @@ struct User {
    bot:           Option<bool>,
 }
 
-#[derive(sunrise_sdk::ToJson)]
+#[derive(moonlight_sdk::ToJson)]
 struct Update {
    id:         u64,
    channel_id: u64,
@@ -436,7 +436,7 @@ async fn fetch() {
 
 struct ValidUser;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    grants: [rewrite, discord_write],
    description: "Fixes mentions of people Phoenix hasn't loaded showing up as @unknown-user",
    version: "1.1.1",

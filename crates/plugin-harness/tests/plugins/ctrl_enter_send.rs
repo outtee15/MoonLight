@@ -1,4 +1,4 @@
-use sunrise_runtime::Tweak;
+use moonlight_runtime::Tweak;
 use plugin_harness::scenario;
 
 scenario!(sends_on_ctrl_enter_and_leaves_enter_a_new_line, |app| {

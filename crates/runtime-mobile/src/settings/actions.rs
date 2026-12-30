@@ -2,7 +2,7 @@
 
 use std::sync::atomic::Ordering;
 
-use sunrise_runtime::{
+use moonlight_runtime::{
    Chosen,
    Control,
    PluginInfo,
@@ -14,7 +14,7 @@ use sunrise_runtime::{
    },
    update::Catalog,
 };
-use sunrise_themes::{
+use moonlight_themes::{
    Param,
    ParamKind,
    Picked,
@@ -60,7 +60,7 @@ pub fn act(job: &Job) {
          match picked {
             Ok(Some((file, bytes))) => {
                let file = if file.is_empty() { "plugin.js" } else { file };
-               installed(sunrise_runtime::install_file(file, bytes.clone()), file);
+               installed(moonlight_runtime::install_file(file, bytes.clone()), file);
             },
             Ok(None) => {},
             Err(err) => {
@@ -82,9 +82,9 @@ fn submit(field: Field) {
    };
    let input = draft.trim();
    match field {
-      Field::Eval if !input.is_empty() => sunrise_runtime::evaluate(input),
+      Field::Eval if !input.is_empty() => moonlight_runtime::evaluate(input),
       Field::Install if !input.is_empty() => {
-         installed(sunrise_runtime::install(input), input);
+         installed(moonlight_runtime::install(input), input);
       },
       Field::ThemeUrl if !input.is_empty() => theme_status(crate::themes::looks::download(input)),
       Field::ThemeParam(theme, at) => pick_param(theme, at, |param, _| typed(param, input)),
@@ -116,7 +116,7 @@ fn submit(field: Field) {
             | Control::Notice { .. }
             | Control::Shortcut { .. } => return,
          };
-         sunrise_runtime::set_setting(&plugin.name, &setting.key, value);
+         moonlight_runtime::set_setting(&plugin.name, &setting.key, value);
       },
       Field::Eval | Field::Install | Field::ThemeUrl | Field::Repository | Field::Code(_) => {},
    }
@@ -137,7 +137,7 @@ fn press(pressed: Press) {
       // The editor starts from the plugin's code, kept as the field's draft.
       Press::EditCode(index) => {
          if let Some(plugin) = plugin(index)
-            && let Some(source) = sunrise_runtime::source(&plugin.name)
+            && let Some(source) = moonlight_runtime::source(&plugin.name)
          {
             settings().drafts.insert(Field::Code(index), source);
          }
@@ -145,7 +145,7 @@ fn press(pressed: Press) {
       Press::SaveCode(index) => {
          let draft = settings().drafts.get(&Field::Code(index)).cloned();
          if let (Some(plugin), Some(source)) = (plugin(index), draft) {
-            match sunrise_runtime::save_source(&plugin.name, source) {
+            match moonlight_runtime::save_source(&plugin.name, source) {
                Ok(()) => log::info!("saved {} and restarted it", plugin.name),
                Err(err) => {
                   log::error!("saving {} failed: {err}", plugin.name);
@@ -156,17 +156,17 @@ fn press(pressed: Press) {
       },
       Press::Toggle(index) => {
          if let Some(plugin) = plugin(index) {
-            sunrise_runtime::set_enabled(&plugin.name, !plugin.state.is_on());
+            moonlight_runtime::set_enabled(&plugin.name, !plugin.state.is_on());
          }
       },
       Press::Reload(index) => {
          if let Some(plugin) = plugin(index) {
-            sunrise_runtime::reload(&plugin.name);
+            moonlight_runtime::reload(&plugin.name);
          }
       },
       Press::Uninstall(index) => {
          if let Some(plugin) = plugin(index) {
-            match sunrise_runtime::uninstall(&plugin.name) {
+            match moonlight_runtime::uninstall(&plugin.name) {
                Ok(outcome) => log::info!("{}", uninstalled(&plugin.name, outcome)),
                Err(err) => log::error!("uninstall failed: {err}"),
             }
@@ -182,9 +182,9 @@ fn press(pressed: Press) {
             .map(|setting| (&setting.key, &setting.control))
          {
             Some((key, Control::Switch(on))) => {
-               sunrise_runtime::set_setting(&plugin.name, key, Chosen::Switch(!on));
+               moonlight_runtime::set_setting(&plugin.name, key, Chosen::Switch(!on));
             },
-            Some((key, Control::Button)) => sunrise_runtime::press(&plugin.name, key),
+            Some((key, Control::Button)) => moonlight_runtime::press(&plugin.name, key),
             _ => {},
          }
       },
@@ -193,7 +193,7 @@ fn press(pressed: Press) {
             && let Some(setting) = plugin.settings.get(at)
             && let Some(value) = setting.control.pick(option)
          {
-            sunrise_runtime::set_setting(&plugin.name, &setting.key, value);
+            moonlight_runtime::set_setting(&plugin.name, &setting.key, value);
          }
       },
       Press::Listed(index) => listed(index),
@@ -202,18 +202,18 @@ fn press(pressed: Press) {
       Press::RefetchRepos => repos::fetch_all(true),
       Press::CheckUpdates => check_updates(),
       Press::ApplyUpdate => {
-         sunrise_runtime::update::apply();
+         moonlight_runtime::update::apply();
       },
       Press::OpenSite => {
-         if let Err(err) = crate::picker::open(sunrise_runtime::update::SITE) {
-            log::error!("opening {}: {err}", sunrise_runtime::update::SITE);
+         if let Err(err) = crate::picker::open(moonlight_runtime::update::SITE) {
+            log::error!("opening {}: {err}", moonlight_runtime::update::SITE);
          }
       },
       Press::ToggleStaff => {
-         sunrise_runtime::set_staff_enabled(!sunrise_runtime::staff_enabled());
+         moonlight_runtime::set_staff_enabled(!moonlight_runtime::staff_enabled());
       },
       Press::ToggleRemoteShell => {
-         sunrise_runtime::set_remote_shell_enabled(!sunrise_runtime::remote_shell_enabled());
+         moonlight_runtime::set_remote_shell_enabled(!moonlight_runtime::remote_shell_enabled());
       },
       Press::ToggleChannel => toggle_channel(),
       Press::ToggleHideInstalled => {
@@ -221,7 +221,7 @@ fn press(pressed: Press) {
          settings.hide_installed = !settings.hide_installed;
       },
       Press::OpenInstall => {
-         sunrise_runtime::update::fetch_catalog();
+         moonlight_runtime::update::fetch_catalog();
          repos::fetch_all(false);
       },
       Press::StartDiscordUpdate => {
@@ -241,19 +241,19 @@ fn press(pressed: Press) {
 }
 
 fn export_list() {
-   let copied = sunrise_runtime::plugin_list::export()
+   let copied = moonlight_runtime::plugin_list::export()
       .map_err(|err| err.to_string())
       .and_then(|json| crate::picker::copy(&json));
    match copied {
       Ok(()) => {
-         sunrise_runtime::toast(&format!(
+         moonlight_runtime::toast(&format!(
             "Copied your plugin list, save it as {} to share it",
-            sunrise_runtime::plugin_list::FILE_NAME
+            moonlight_runtime::plugin_list::FILE_NAME
          ));
       },
       Err(err) => {
          log::error!("export plugin list: {err}");
-         sunrise_runtime::toast(&format!("Export failed: {err}"));
+         moonlight_runtime::toast(&format!("Export failed: {err}"));
       },
    }
 }
@@ -262,7 +262,7 @@ fn export_list() {
 fn import_list(picked: crate::picker::Picked) {
    let imported = match picked {
       Ok(Some((_, bytes))) => {
-         sunrise_runtime::plugin_list::import(&bytes).map_err(|err| err.to_string())
+         moonlight_runtime::plugin_list::import(&bytes).map_err(|err| err.to_string())
       },
       Ok(None) => return,
       Err(err) => Err(format!("the file picker failed: {err}")),
@@ -270,12 +270,12 @@ fn import_list(picked: crate::picker::Picked) {
    match imported {
       Ok(Some(done)) => {
          log::info!("{done}");
-         sunrise_runtime::toast(&done.to_string());
+         moonlight_runtime::toast(&done.to_string());
       },
       Ok(None) => {},
       Err(err) => {
          log::error!("import plugin list: {err}");
-         sunrise_runtime::toast(&format!("Import failed: {err}"));
+         moonlight_runtime::toast(&format!("Import failed: {err}"));
       },
    }
 }
@@ -366,7 +366,7 @@ fn theme_status(result: Result<String, String>) {
 /// Saves the other update channel and asks it for updates, which offer its
 /// loader even when it is older than this one.
 fn toggle_channel() {
-   use sunrise_runtime::update::{
+   use moonlight_runtime::update::{
       self,
       Channel,
    };
@@ -383,9 +383,9 @@ fn toggle_channel() {
    }
 }
 
-/// Sunrise's and its plugins' updates, and on Android Discord's.
+/// MoonLight's and its plugins' updates, and on Android Discord's.
 fn check_updates() {
-   sunrise_runtime::update::check_now();
+   moonlight_runtime::update::check_now();
    #[cfg(target_os = "android")]
    std::thread::spawn(crate::discord_update::check);
 }
@@ -393,7 +393,7 @@ fn check_updates() {
 /// Installs a plugin the site lists, or uninstalls a downloaded copy. One
 /// bundled in the APK stays.
 fn listed(index: usize) {
-   let Catalog::Loaded(listed) = sunrise_runtime::update::catalog() else {
+   let Catalog::Loaded(listed) = moonlight_runtime::update::catalog() else {
       return;
    };
    let Some(plugin) = listed.get(index) else {
@@ -408,7 +408,7 @@ fn listed(index: usize) {
       None => {
          let name = plugin.name.clone();
          download(plugin.name.clone(), move || {
-            sunrise_runtime::update::install_listed(&name)
+            moonlight_runtime::update::install_listed(&name)
          });
       },
       Some(info) if info.installed => uninstall_listed(&info.name),
@@ -543,7 +543,7 @@ fn confirm_repo(input: &str) -> bool {
    let body = SheetBody {
       text:      format!(
          "Plugins from {input} run inside Discord as you: they can read your messages, send \
-          messages and change your account. Sunrise does not review them. Add it only if you \
+          messages and change your account. MoonLight does not review them. Add it only if you \
           trust whoever runs it."
       ),
       monospace: false,
@@ -559,7 +559,7 @@ fn confirm_repo(input: &str) -> bool {
 /// download while it runs and a second tap finds it underway.
 fn download(
    name: String,
-   install: impl FnOnce() -> Result<Installed, sunrise_runtime::Error> + Send + 'static,
+   install: impl FnOnce() -> Result<Installed, moonlight_runtime::Error> + Send + 'static,
 ) {
    {
       let mut state = settings();
@@ -578,7 +578,7 @@ fn download(
 }
 
 fn uninstall_listed(name: &str) {
-   let status = match sunrise_runtime::uninstall(name) {
+   let status = match moonlight_runtime::uninstall(name) {
       Ok(outcome) => {
          (
             format!("{}.", uninstalled(name, outcome)),
@@ -590,15 +590,15 @@ fn uninstall_listed(name: &str) {
    settings().install_status = Some(status);
 }
 
-fn uninstalled(name: &str, outcome: sunrise_runtime::Uninstalled) -> String {
+fn uninstalled(name: &str, outcome: moonlight_runtime::Uninstalled) -> String {
    match outcome {
-      sunrise_runtime::Uninstalled::Removed => format!("Uninstalled {name}"),
-      sunrise_runtime::Uninstalled::RestoredBundled => format!("Restored the bundled {name}"),
+      moonlight_runtime::Uninstalled::Removed => format!("Uninstalled {name}"),
+      moonlight_runtime::Uninstalled::RestoredBundled => format!("Restored the bundled {name}"),
    }
 }
 
 /// Logs an install's outcome and keeps it for the install page.
-fn installed(result: Result<Installed, sunrise_runtime::Error>, from: &str) {
+fn installed(result: Result<Installed, moonlight_runtime::Error>, from: &str) {
    let status = match result {
       Ok(installed) => {
          log::info!("{installed} from {from}");

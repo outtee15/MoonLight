@@ -2,13 +2,13 @@
 
 use std::collections::HashSet;
 
-use sunrise_ui_mobile::{
+use moonlight_ui_mobile::{
    Op,
    Prop,
    ViewKind,
    prop,
 };
-use sunrise_wire::Value;
+use moonlight_wire::Value;
 
 use crate::patches::{
    Before,

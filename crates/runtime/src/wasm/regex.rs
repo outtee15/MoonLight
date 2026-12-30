@@ -9,7 +9,7 @@ use wasmtime::component::Resource;
 
 use crate::wasm::{
    Guest,
-   bindings::sunrise::plugin::regex::{
+   bindings::moonlight::plugin::regex::{
       Found,
       Host,
       HostPattern,

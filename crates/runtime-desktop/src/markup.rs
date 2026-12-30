@@ -17,7 +17,7 @@ use std::{
    },
 };
 
-use sunrise_runtime::markup::{
+use moonlight_runtime::markup::{
    self,
    Clock,
    Markup,
@@ -28,7 +28,7 @@ use sunrise_runtime::markup::{
 use crate::mana_theme::{
    color_to_hsla,
    read_token,
-   sunrise_palette,
+   moonlight_palette,
 };
 
 /// A message's markup and the names it shows.
@@ -84,8 +84,8 @@ fn live_server(id: u64) -> Option<Server> {
       return Some(Server::In(guild));
    }
    let channel = placed.channel_id?.parse().ok()?;
-   let state = sunrise_runtime::state()?;
-   let database = sunrise_runtime::store::database(&state.files_dir()).ok()?;
+   let state = moonlight_runtime::state()?;
+   let database = moonlight_runtime::store::database(&state.files_dir()).ok()?;
    Some(markup::channel_guild(&database, channel).map_or(Server::Direct, Server::In))
 }
 
@@ -161,7 +161,7 @@ pub fn palette() -> Palette {
    {
       return palette;
    }
-   let base = sunrise_palette();
+   let base = moonlight_palette();
    let pick = |names: &[&str], fallback: [f32; 4]| {
       names
          .iter()

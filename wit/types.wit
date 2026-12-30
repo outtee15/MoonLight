@@ -1,4 +1,4 @@
-package sunrise:plugin@0.1.0;
+package moonlight:plugin@0.1.0;
 
 interface types {
    type snowflake = u64;
@@ -24,7 +24,7 @@ interface host {
    use types.{platform, snowflake};
 
    running-on: func() -> platform;
-   sunrise-version: func() -> string;
+   moonlight-version: func() -> string;
    current-user: func() -> option<snowflake>;
    /// Milliseconds since the Unix epoch.
    now: func() -> u64;

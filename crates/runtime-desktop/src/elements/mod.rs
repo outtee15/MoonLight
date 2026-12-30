@@ -1,4 +1,4 @@
-//! Element rules ([`sunrise_themes::elements`]) applied to Discord's elements
+//! Element rules ([`moonlight_themes::elements`]) applied to Discord's elements
 //! as each is laid out or painted.
 //!
 //! What the rules need is located in `install`, as Discord starts, and a
@@ -15,7 +15,7 @@
 //!
 //! If anything of element rules fails, a locator, a hook or a panic inside
 //! one, they are off for the rest of the run: every hook passes its calls on,
-//! and the theme's tokens and the rest of Sunrise carry on.
+//! and the theme's tokens and the rest of MoonLight carry on.
 
 /// A [`Hook`] whose detour hands its [`Call`] to `$run`.
 #[cfg(not(all(windows, target_arch = "x86_64")))]
@@ -117,12 +117,12 @@ use std::{
    time::Duration,
 };
 
-use sunrise_hook::{
+use moonlight_hook::{
    Hook as _,
    Inline,
    image::Image,
 };
-use sunrise_sigs::{
+use moonlight_sigs::{
    index::Isa,
    locate::{
       elements::{
@@ -136,7 +136,7 @@ use sunrise_sigs::{
       svg::SvgLayout,
    },
 };
-use sunrise_themes::{
+use moonlight_themes::{
    Color,
    ThemeMode,
    elements::{
@@ -451,7 +451,7 @@ fn tell(why: &str) {
    TOLD.call_once(|| {
       let body = format!("{why}. The theme's colors still apply.");
       let _ = std::thread::Builder::new().spawn(move || {
-         let notice = notices::Notice::plain("Sunrise", "Element rules are off", Some(&body));
+         let notice = notices::Notice::plain("MoonLight", "Element rules are off", Some(&body));
          notices::show_when_ready(notice, Duration::from_secs(30));
       });
    });
@@ -517,7 +517,7 @@ pub fn apply(elements: Option<&Arc<Elements>>, file: &str, home: Option<&Path>) 
    if cfg!(test) {
       read();
    } else if let Err(err) = std::thread::Builder::new()
-      .name("sunrise-fonts".into())
+      .name("moonlight-fonts".into())
       .spawn(read)
    {
       log::warn!("element rules: no thread to read a theme's fonts: {err}");
@@ -880,7 +880,7 @@ mod tests {
       PoisonError,
    };
 
-   use sunrise_themes::{
+   use moonlight_themes::{
       Color,
       ThemeConfig,
       ThemeMode,
@@ -993,7 +993,7 @@ mod tests {
    #[test]
    fn failing_element_rules_leave_the_tokens_alone() {
       let _guard = TEST_LOCK.lock().unwrap_or_else(PoisonError::into_inner);
-      let home = std::env::temp_dir().join(format!("sunrise-off-test-{}", std::process::id()));
+      let home = std::env::temp_dir().join(format!("moonlight-off-test-{}", std::process::id()));
       std::fs::create_dir_all(home.join("themes")).expect("themes folder");
       std::fs::write(
          home.join("themes/t.theme.css"),
@@ -1035,7 +1035,7 @@ mod tests {
    fn a_url_face_makes_its_name_the_family_in_its_file() {
       let _guard = TEST_LOCK.lock().unwrap_or_else(PoisonError::into_inner);
       reset();
-      let home = std::env::temp_dir().join(format!("sunrise-font-test-{}", std::process::id()));
+      let home = std::env::temp_dir().join(format!("moonlight-font-test-{}", std::process::id()));
       std::fs::create_dir_all(home.join("themes/fonts")).expect("fonts folder");
       std::fs::copy("/System/Library/Fonts/Geneva.ttf", home.join("themes/fonts/g.ttf"))
          .expect("a font file");
@@ -1056,10 +1056,10 @@ mod tests {
       let _guard = TEST_LOCK.lock().unwrap_or_else(PoisonError::into_inner);
       reset();
       let home =
-         std::env::temp_dir().join(format!("sunrise-local-face-test-{}", std::process::id()));
+         std::env::temp_dir().join(format!("moonlight-local-face-test-{}", std::process::id()));
       std::fs::create_dir_all(home.join("themes")).expect("themes folder");
-      let css = "@font-face { font-family: \"Sunrise Missing\"; src: url(\"fonts/missing.ttf\"); }
-                 @font-face { font-family: \"gg sans\"; src: local(\"sunrise missing\"); }
+      let css = "@font-face { font-family: \"MoonLight Missing\"; src: url(\"fonts/missing.ttf\"); }
+                 @font-face { font-family: \"gg sans\"; src: local(\"moonlight missing\"); }
                  @font-face { font-family: \"gg sans mono\"; src: local(\"Menlo\"); }";
       let elements = Arc::new(ThemeSpec::parse_css(css).elements());
       apply(Some(&elements), "t", Some(&home));

@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use sunrise_ui_mobile::{
+use moonlight_ui_mobile::{
    Node,
    Prop,
    Props,
@@ -13,7 +13,7 @@ use sunrise_ui_mobile::{
    },
    set_prop,
 };
-use sunrise_wire::Value;
+use moonlight_wire::Value;
 
 use crate::settings::{
    Press,

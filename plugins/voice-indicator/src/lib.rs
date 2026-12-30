@@ -8,7 +8,7 @@ use base64::{
    Engine,
    engine::general_purpose::STANDARD,
 };
-use sunrise::plugin::{
+use moonlight::plugin::{
    gateway::{
       Filter,
       Payload,
@@ -32,12 +32,12 @@ use sunrise::plugin::{
       decorate,
    },
 };
-use sunrise_sdk::{
+use moonlight_sdk::{
    Decoration,
    Event,
 };
 
-#[derive(sunrise_sdk::Settings)]
+#[derive(moonlight_sdk::Settings)]
 struct Options {
    #[setting(
       key = "memberList",
@@ -55,7 +55,7 @@ struct Options {
    message_headers: bool,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, sunrise_sdk::Tag)]
+#[derive(Clone, Copy, PartialEq, Eq, moonlight_sdk::Tag)]
 enum Hook {
    Voice,
    Guild,
@@ -223,7 +223,7 @@ fn unavailable(json: &Value) -> bool {
 
 struct VoiceIndicator;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    grants: [gateway],
    description: "Shows a speaker icon next to the name of anyone in a voice channel you can see",
    version: "0.1.0",

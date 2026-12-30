@@ -1,13 +1,13 @@
-//! Sunrise's newest GitHub release, which the launcher offers to install
+//! MoonLight's newest GitHub release, which the launcher offers to install
 //! before it starts Discord and the Updater tab shows. Included by the
 //! runtime-desktop crate, so both read a release the same way.
 
 /// GitHub's answer for the newest full release, which any computer can read.
-pub const LATEST: &str = "https://api.github.com/repos/outtee15/sunrise/releases/latest";
+pub const LATEST: &str = "https://api.github.com/repos/outtee15/MoonLight/releases/latest";
 /// Where an installer may come from.
-const DOWNLOADS: &str = "https://github.com/outtee15/sunrise/releases/download/";
+const DOWNLOADS: &str = "https://github.com/outtee15/MoonLight/releases/download/";
 /// The release's installer.
-const ASSET: &str = "sunrise-setup.exe";
+const ASSET: &str = "moonlight-setup.exe";
 /// In the launcher's folder, the version the user asked not to be offered.
 pub const SKIPPED: &str = "skipped-update.txt";
 
@@ -67,13 +67,13 @@ mod tests {
 
    fn answer(tag: &str, url: &str) -> String {
       format!(
-         r#"{{"tag_name": "{tag}","name":"Sunrise","assets":[{{"name":"source.zip","digest":"sha256:0","browser_download_url":"x"}},{{"name":"sunrise-setup.exe","uploader":{{"login":"o"}},"digest":"sha256:{SHA}","browser_download_url":"{url}"}}],"body":"\"tag_name\":\"v99.0.0\""}}"#
+         r#"{{"tag_name": "{tag}","name":"MoonLight","assets":[{{"name":"source.zip","digest":"sha256:0","browser_download_url":"x"}},{{"name":"moonlight-setup.exe","uploader":{{"login":"o"}},"digest":"sha256:{SHA}","browser_download_url":"{url}"}}],"body":"\"tag_name\":\"v99.0.0\""}}"#
       )
    }
 
    #[test]
    fn offers_only_newer_releases_of_this_repository() {
-      let url = "https://github.com/outtee15/sunrise/releases/download/v0.10.0/sunrise-setup.exe";
+      let url = "https://github.com/outtee15/MoonLight/releases/download/v0.10.0/moonlight-setup.exe";
       assert_eq!(newer(&answer("v0.10.0", url), "0.9.0"), Some(Release {
          version: "0.10.0",
          url,
@@ -82,10 +82,10 @@ mod tests {
       for (tag, url) in [
          ("v0.9.0", url),
          ("v0.8.9", url),
-         ("v0.9.0-sunrise.1", url),
+         ("v0.9.0-moonlight.1", url),
          ("nightly", url),
-         ("v0.10.0", "https://github.com/someone/sunrise/releases/download/v0.10.0/sunrise-setup.exe"),
-         ("v0.10.0", "https://example.com/sunrise-setup.exe"),
+         ("v0.10.0", "https://github.com/someone/moonlight/releases/download/v0.10.0/moonlight-setup.exe"),
+         ("v0.10.0", "https://example.com/moonlight-setup.exe"),
       ] {
          assert_eq!(newer(&answer(tag, url), "0.9.0"), None, "{tag} {url}");
       }

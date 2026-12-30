@@ -1,7 +1,7 @@
 use std::cell::RefCell;
 
-use exports::sunrise::plugin::rewrite_handler;
-use sunrise::plugin::{
+use exports::moonlight::plugin::rewrite_handler;
+use moonlight::plugin::{
    discord::{
       Interceptor,
       Method,
@@ -32,12 +32,12 @@ use sunrise::plugin::{
       sql,
    },
 };
-use sunrise_sdk::{
+use moonlight_sdk::{
    Api,
    Event,
 };
 
-#[derive(sunrise_sdk::Settings)]
+#[derive(moonlight_sdk::Settings)]
 struct Options {
    #[setting(
       key = "applyToIgnored",
@@ -49,7 +49,7 @@ struct Options {
    apply_to_ignored: bool,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, sunrise_sdk::Tag)]
+#[derive(Clone, Copy, PartialEq, Eq, moonlight_sdk::Tag)]
 enum Hook {
    MessageCreate,
    MessageUpdate,
@@ -73,7 +73,7 @@ thread_local! {
    static INTERCEPTORS: RefCell<Vec<Interceptor>> = const { RefCell::new(Vec::new()) };
 }
 
-#[derive(sunrise_sdk::ToJson)]
+#[derive(moonlight_sdk::ToJson)]
 struct Cache {
    blocked: Vec<String>,
    ignored: Vec<String>,
@@ -186,7 +186,7 @@ impl State {
 }
 
 fn snowflake_str(value: &Value) -> Option<String> {
-   if value.kind() == sunrise::plugin::json::Kind::Text {
+   if value.kind() == moonlight::plugin::json::Kind::Text {
       return value.text();
    }
    value.unsigned().map(|id| id.to_string())
@@ -299,14 +299,14 @@ async fn replace_relationships(fetched: Vec<Value>) {
 
 async fn load_relationships() -> Result<(), String> {
    let fetched = async {
-      let response = sunrise::plugin::discord::get("/users/@me/relationships".to_owned()).await?;
+      let response = moonlight::plugin::discord::get("/users/@me/relationships".to_owned()).await?;
       if !(200..300).contains(&response.status) {
          return Err(format!("relationships HTTP {}", response.status));
       }
       let Some(data) = Value::parse(&response.body) else {
          return Err("relationships JSON".to_owned());
       };
-      if data.kind() != sunrise::plugin::json::Kind::Array {
+      if data.kind() != moonlight::plugin::json::Kind::Array {
          return Err("relationships is not a JSON array".to_owned());
       }
       Ok(data.items())
@@ -397,14 +397,14 @@ async fn full_page(channel_path: &str, direction: &str, page: &[Value]) -> Optio
       };
       let anchor = anchor?;
       let response =
-         sunrise::plugin::discord::get(format!("{channel_path}?limit=100&{direction}={anchor}"))
+         moonlight::plugin::discord::get(format!("{channel_path}?limit=100&{direction}={anchor}"))
             .await
             .ok()?;
       if !(200..300).contains(&response.status) {
          return None;
       }
       let more = Value::parse(&response.body)?;
-      if more.kind() != sunrise::plugin::json::Kind::Array {
+      if more.kind() != moonlight::plugin::json::Kind::Array {
          return None;
       }
       let more: Vec<String> = more.items().iter().map(|item| item.to_text()).collect();
@@ -435,7 +435,7 @@ async fn full_page(channel_path: &str, direction: &str, page: &[Value]) -> Optio
 
 struct NoBlockedMessages;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
       grants: [rewrite, discord_write],
    description: "Hides messages from blocked (and optionally ignored) users completely",
    version: "1.2.0",
@@ -534,7 +534,7 @@ impl Plugin for NoBlockedMessages {
       tag: Hook,
       request: Request,
       status: u16,
-      body: &sunrise::plugin::entities::Body,
+      body: &moonlight::plugin::entities::Body,
    ) -> Option<Response> {
       if tag == Hook::RelationshipsGet {
          if !(200..300).contains(&status) {
@@ -542,7 +542,7 @@ impl Plugin for NoBlockedMessages {
          }
          let text = body.text()?;
          let data = Value::parse(&text)?;
-         if data.kind() == sunrise::plugin::json::Kind::Array {
+         if data.kind() == moonlight::plugin::json::Kind::Array {
             replace_relationships(data.items()).await;
          }
          return None;
@@ -568,7 +568,7 @@ impl Plugin for NoBlockedMessages {
       }
       let text = body.text()?;
       let list = Value::parse(&text)?;
-      if list.kind() != sunrise::plugin::json::Kind::Array {
+      if list.kind() != moonlight::plugin::json::Kind::Array {
          return None;
       }
       let list = list.items();

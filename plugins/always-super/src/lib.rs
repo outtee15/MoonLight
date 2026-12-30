@@ -6,11 +6,11 @@ use std::{
    collections::HashMap,
 };
 
-use exports::sunrise::plugin::{
+use exports::moonlight::plugin::{
    discord_write_handler,
    ui_handler,
 };
-use sunrise::plugin::{
+use moonlight::plugin::{
    discord::{
       Interceptor,
       Method,
@@ -64,7 +64,7 @@ use sunrise::plugin::{
       toast,
    },
 };
-use sunrise_sdk::{
+use moonlight_sdk::{
    Api,
    Event,
    Slot,
@@ -76,7 +76,7 @@ const KEY: &str = "enabled";
 const READY: u32 = 0;
 const USER_UPDATE: u32 = 1;
 
-#[derive(sunrise_sdk::Settings)]
+#[derive(moonlight_sdk::Settings)]
 struct Options {
    #[setting(
       key = "enabled",
@@ -323,7 +323,7 @@ async fn react(path: String) {
 
 struct AlwaysSuper;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    settings: Options,
    grants: [discord_write, gateway],
    description: "Sends every reaction you add as a super reaction",

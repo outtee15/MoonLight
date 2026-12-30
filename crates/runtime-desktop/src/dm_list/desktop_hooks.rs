@@ -21,14 +21,14 @@ use std::{
    },
 };
 
-use sunrise_hook::image::Image;
-use sunrise_runtime::{
+use moonlight_hook::image::Image;
+use moonlight_runtime::{
    DmChannelMove,
    DmListLayoutSpec,
    DmSectionEvent,
    DmSectionMove,
 };
-use sunrise_sigs::locate::{
+use moonlight_sigs::locate::{
    dm_list::DmList,
    scroll::MouseMove,
 };
@@ -337,7 +337,7 @@ pub fn install(image: &Image<'static>, ix: &crate::located::LazyIndex<'_>) {
    // SAFETY: runs from `prepare` before Discord UI threads start.
    if unsafe { install_hooks(image, found) }.is_some() {
       if let Ok(moves) = crate::located::get("scroll::mouse_move", || {
-         sunrise_sigs::locate::scroll::mouse_move(ix)
+         moonlight_sigs::locate::scroll::mouse_move(ix)
       }) && moves.left.is_some()
       {
          let _ = MOVES.set(moves);
@@ -501,7 +501,7 @@ pub fn step_drag() -> bool {
    if !DRAG_TRACKING.load(Ordering::Acquire) {
       return false;
    }
-   let pointer = sunrise_ui_desktop::pointer();
+   let pointer = moonlight_ui_desktop::pointer();
    let mut guard = drag_lock();
    let Some(state) = guard.as_mut() else {
       drop(guard);
@@ -536,7 +536,7 @@ fn finish_drag(state: DragState) {
    let owner = state.owner;
    if !state.active {
       if let DragSource::Category(section_id) = state.source {
-         sunrise_runtime::wasm_dm_section(Some(owner), DmSectionEvent::Toggle(section_id));
+         moonlight_runtime::wasm_dm_section(Some(owner), DmSectionEvent::Toggle(section_id));
       }
       return;
    }
@@ -617,7 +617,7 @@ fn finish_drag(state: DragState) {
       _ => None,
    };
    if let Some(ev) = event {
-      sunrise_runtime::wasm_dm_section(Some(owner), ev);
+      moonlight_runtime::wasm_dm_section(Some(owner), ev);
    }
 }
 
@@ -632,7 +632,7 @@ fn active_drag_visual() -> (Option<DragSource>, Option<DropTarget>) {
 }
 
 fn drag_accent_hsla() -> ([f32; 4], [f32; 4]) {
-   let pal = crate::mana_theme::sunrise_palette();
+   let pal = crate::mana_theme::moonlight_palette();
    (
       crate::mana_theme::color_to_hsla(pal.accent, None),
       crate::mana_theme::color_to_hsla(pal.accent, Some(0.18)),
@@ -808,13 +808,13 @@ fn wrap_dm_channel(out: *mut RawAnyElement, channel_id: u64) {
 
 fn write_category_header(
    out: *mut RawAnyElement,
-   section: &sunrise_runtime::DmSectionSpec,
+   section: &moonlight_runtime::DmSectionSpec,
    count: usize,
 ) -> bool {
    let Some(mut row) = gpui::h_row(4.0, false) else {
       return false;
    };
-   let pal = crate::mana_theme::sunrise_palette();
+   let pal = crate::mana_theme::moonlight_palette();
    let text_hsla = section.color.map_or_else(
       || crate::mana_theme::color_to_hsla(pal.text_muted, None),
       |rgb| gpui::argb_to_hsla(0xFF00_0000 | rgb),
@@ -851,7 +851,7 @@ fn write_category_header(
    gpui::hover_background(
       &mut row,
       &format!(
-         "sunrise-dm-cat-{}",
+         "moonlight-dm-cat-{}",
          token.saturating_sub(TOKEN_SECTION_BASE)
       ),
       crate::mana_theme::color_to_hsla(pal.text_muted, Some(0.08)),
@@ -1037,7 +1037,7 @@ fn compute_drop_target(
 }
 
 fn begin_drag(owner: u64, source: DragSource) {
-   let grab_screen = sunrise_ui_desktop::pointer().map(|at| (at.x, at.y));
+   let grab_screen = moonlight_ui_desktop::pointer().map(|at| (at.x, at.y));
    *drag_lock() = Some(DragState {
       owner,
       source,
@@ -1069,7 +1069,7 @@ unsafe fn header_press(
       let token = data as usize;
       if token == TOKEN_DM_HEADER {
          if pressed(event, LEFT) && layout_flags().is_some_and(|(_, c)| c) {
-            sunrise_runtime::wasm_dm_section(Some(owner), DmSectionEvent::ToggleDmSection);
+            moonlight_runtime::wasm_dm_section(Some(owner), DmSectionEvent::ToggleDmSection);
          }
          return;
       }
@@ -1080,14 +1080,14 @@ unsafe fn header_press(
          clear_drag();
          // SAFETY: `app` is the live `&mut App` passed by GPUI.
          unsafe { crate::modal::stop_propagation(app) };
-         sunrise_runtime::wasm_dm_section(Some(owner), DmSectionEvent::ContextMenu(section_id));
+         moonlight_runtime::wasm_dm_section(Some(owner), DmSectionEvent::ContextMenu(section_id));
       } else if pressed(event, LEFT) {
          // SAFETY: `app` is the live `&mut App` passed by GPUI.
          unsafe { crate::modal::stop_propagation(app) };
          if MOVES.get().is_some() {
             begin_drag(owner, DragSource::Category(section_id));
          } else {
-            sunrise_runtime::wasm_dm_section(Some(owner), DmSectionEvent::Toggle(section_id));
+            moonlight_runtime::wasm_dm_section(Some(owner), DmSectionEvent::Toggle(section_id));
          }
       }
    });

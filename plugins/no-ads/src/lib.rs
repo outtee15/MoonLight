@@ -3,7 +3,7 @@
 
 use std::cell::RefCell;
 
-use sunrise::plugin::{
+use moonlight::plugin::{
    log::{
       Level,
       write,
@@ -14,7 +14,7 @@ use sunrise::plugin::{
    },
 };
 
-#[derive(sunrise_sdk::Settings)]
+#[derive(moonlight_sdk::Settings)]
 struct Options {
    #[setting(key = "nitro", title = "Hide the Nitro row", default = true)]
    nitro:  bool,
@@ -57,7 +57,7 @@ fn sync(options: &Options) {
 
 struct NoAds;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    settings: Options,
    grants: [],
    description: "Hides Nitro, Shop and Quests in the DM list and the Gift button in the message box",

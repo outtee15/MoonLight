@@ -13,11 +13,11 @@ use std::cell::{
    RefCell,
 };
 
-use sunrise_sigs::{
+use moonlight_sigs::{
    layout,
    locate::paint::QuadShape,
 };
-use sunrise_themes::elements::{
+use moonlight_themes::elements::{
    Sheet,
    props::{
       Edges,
@@ -291,7 +291,7 @@ fn restyle(quad: &mut Quad, host: &Quad, prop: &Prop) {
 
 #[cfg(test)]
 mod tests {
-   use sunrise_themes::{
+   use moonlight_themes::{
       Color,
       ThemeSpec,
    };

@@ -3,8 +3,8 @@ use std::{
    str::FromStr,
 };
 
-use exports::sunrise::plugin::messages_handler::Verdict;
-use sunrise::plugin::{
+use exports::moonlight::plugin::messages_handler::Verdict;
+use moonlight::plugin::{
    messages::{
       SendHook,
       hook_send,
@@ -17,7 +17,7 @@ use sunrise::plugin::{
    ui::toast,
 };
 
-#[derive(sunrise_sdk::Settings)]
+#[derive(moonlight_sdk::Settings)]
 struct Options {
    #[setting(
       key = "rules",
@@ -119,7 +119,7 @@ thread_local! {
 
 struct TextReplace;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    settings: Options,
    grants: [messages, http],
    description: "Rewrites your outgoing messages by find and replace rules",

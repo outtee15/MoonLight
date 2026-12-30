@@ -1,50 +1,50 @@
 #!/bin/sh
-# Installs Sunrise for Desktop Phoenix on Linux: a launcher that preloads the
+# Installs MoonLight for Desktop Phoenix on Linux: a launcher that preloads the
 # loader into Discord, and a desktop entry for it. Discord's own files stay
-# untouched apart from its desktop entry, so its updates never undo Sunrise.
+# untouched apart from its desktop entry, so its updates never undo MoonLight.
 #
-#   curl -fsSL $SUNRISE_SITE/plugins/sunrise-linux.sh | sh
-#   curl -fsSL $SUNRISE_SITE/plugins/sunrise-linux.sh | sh -s -- /path/to/Discord.AppImage
-#   curl -fsSL $SUNRISE_SITE/plugins/sunrise-linux.sh | sh -s -- --no-runtime
-#   curl -fsSL $SUNRISE_SITE/plugins/sunrise-linux.sh | sh -s -- --uninstall
-#   curl -fsSL $SUNRISE_SITE/plugins/sunrise-linux.sh | sh -s -- --channel prerelease
+#   curl -fsSL $MOONLIGHT_SITE/plugins/moonlight-linux.sh | sh
+#   curl -fsSL $MOONLIGHT_SITE/plugins/moonlight-linux.sh | sh -s -- /path/to/Discord.AppImage
+#   curl -fsSL $MOONLIGHT_SITE/plugins/moonlight-linux.sh | sh -s -- --no-runtime
+#   curl -fsSL $MOONLIGHT_SITE/plugins/moonlight-linux.sh | sh -s -- --uninstall
+#   curl -fsSL $MOONLIGHT_SITE/plugins/moonlight-linux.sh | sh -s -- --channel prerelease
 #
 # The launcher runs a newer copy of this with --launcher-only, which rewrites
 # the launcher and the desktop entries and keeps the loader it has.
 #
-# --channel stable|prerelease (or SUNRISE_CHANNEL) picks where Sunrise updates
-# from and saves it in launcher.conf, where Sunrise's settings switch it too.
-# The launcher takes SUNRISE_CHANNEL as well, so a prerelease that won't start
-# goes back with `SUNRISE_CHANNEL=stable ~/.local/share/sunrise/sunrise`.
+# --channel stable|prerelease (or MOONLIGHT_CHANNEL) picks where MoonLight updates
+# from and saves it in launcher.conf, where MoonLight's settings switch it too.
+# The launcher takes MOONLIGHT_CHANNEL as well, so a prerelease that won't start
+# goes back with `MOONLIGHT_CHANNEL=stable ~/.local/share/moonlight/moonlight`.
 #
-# SUNRISE_SITE points it at a local server for testing.
+# MOONLIGHT_SITE points it at a local server for testing.
 set -eu
 
-site=${SUNRISE_SITE:?set SUNRISE_SITE to your own update site}
+site=${MOONLIGHT_SITE:?set MOONLIGHT_SITE to your own update site}
 data=${XDG_DATA_HOME:-$HOME/.local/share}
-home=$data/sunrise
-terminal_entry=$HOME/.local/bin/sunrise
+home=$data/moonlight
+terminal_entry=$HOME/.local/bin/moonlight
 # Discord rewrites this entry on every start while it has X-Discord-AppImage.
 # Hidden: desktops match Discord's window to it by name, so it gives the
-# taskbar Discord's icon while the menu lists Sunrise's own entry.
+# taskbar Discord's icon while the menu lists MoonLight's own entry.
 entry=$data/applications/com.discord.libdiscord.desktop
-menu_entry=$data/applications/sunrise.desktop
-gate_entry=$data/applications/sunrise-gate-only.desktop
-icon=$data/icons/hicolor/scalable/apps/tools.sunrise.Sunrise.svg
+menu_entry=$data/applications/moonlight.desktop
+gate_entry=$data/applications/moonlight-gate-only.desktop
+icon=$data/icons/hicolor/scalable/apps/tools.moonlight.MoonLight.svg
 
 if [ "${1:-}" = --uninstall ]; then
-   if [ -L "$terminal_entry" ] && [ "$(readlink "$terminal_entry")" = "$home/sunrise" ]; then
+   if [ -L "$terminal_entry" ] && [ "$(readlink "$terminal_entry")" = "$home/moonlight" ]; then
       rm -f "$terminal_entry"
    fi
-   # The login entry Sunrise's settings add (`crates/ui-desktop/src/linux.rs`).
-   rm -rf "$home" "$entry" "$menu_entry" "$gate_entry" "$icon" "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/sunrise.desktop"
-   echo "Sunrise is uninstalled. Discord itself was not changed."
+   # The login entry MoonLight's settings add (`crates/ui-desktop/src/linux.rs`).
+   rm -rf "$home" "$entry" "$menu_entry" "$gate_entry" "$icon" "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/moonlight.desktop"
+   echo "MoonLight is uninstalled. Discord itself was not changed."
    exit 0
 fi
 
 no_runtime=''
 launcher_only=''
-channel=${SUNRISE_CHANNEL:-}
+channel=${MOONLIGHT_CHANNEL:-}
 while :; do
    case ${1:-} in
       --no-runtime | --gate-only) no_runtime=1 ;;
@@ -61,7 +61,7 @@ done
 case $channel in
    '' | stable | prerelease) ;;
    *)
-      echo "There is no Sunrise channel named '$channel'. Use stable or prerelease." >&2
+      echo "There is no MoonLight channel named '$channel'. Use stable or prerelease." >&2
       exit 1
       ;;
 esac
@@ -76,7 +76,7 @@ case $site in
    https://*) proto='=https' ;;
    http://127.0.0.1 | http://127.0.0.1[:/]* | http://localhost | http://localhost[:/]*) proto='=http' ;;
    *)
-      echo "SUNRISE_SITE must be https:// or a localhost server, not $site" >&2
+      echo "MOONLIGHT_SITE must be https:// or a localhost server, not $site" >&2
       exit 1
       ;;
 esac
@@ -85,12 +85,12 @@ esac
 # need escaping for the rest.
 case $home in
    *[[:space:]:\"\$\`\\\']*)
-      echo "Sunrise can't be installed under $home: set XDG_DATA_HOME to a path without spaces, colons or quotes." >&2
+      echo "MoonLight can't be installed under $home: set XDG_DATA_HOME to a path without spaces, colons or quotes." >&2
       exit 1
       ;;
 esac
 
-script="curl -fsSL $site/plugins/sunrise-linux.sh | sh -s --"
+script="curl -fsSL $site/plugins/moonlight-linux.sh | sh -s --"
 discord=${1:-}
 if [ -n "$discord" ] && [ ! -f "$discord" ]; then
    echo "No file at $discord. Pass the path of Discord Phoenix's AppImage:" >&2
@@ -195,11 +195,11 @@ case ${machine:-$(uname -m)} in
    3e00 | x86_64 | amd64) platform=linux-x86_64 ;;
    b700 | aarch64 | arm64) platform=linux-aarch64 ;;
    *)
-      echo "Sunrise has Linux loaders for x86-64 and arm64 only, and $discord is neither." >&2
+      echo "MoonLight has Linux loaders for x86-64 and arm64 only, and $discord is neither." >&2
       exit 1
       ;;
 esac
-loader=libsunrise-$platform.so
+loader=libmoonlight-$platform.so
 
 # NixOS has no /usr/lib for the AppImage's libraries (libxkbcommon and the
 # rest), so it only starts inside appimage-run's FHS environment. A wrapper
@@ -226,7 +226,7 @@ mkdir -p "$home" "$data/applications"
 # and keeps the one it has when offline. Each run downloads to its own file, so
 # two starts at once never load a half-written one. It is written beside and
 # renamed into place, since a running launcher may be what rewrites it.
-cat >"$home/sunrise.new" <<EOF
+cat >"$home/moonlight.new" <<EOF
 #!/bin/sh
 home=$(q "$home")
 site=$(q "$site")
@@ -275,27 +275,27 @@ older() {
       exit 1
    }'
 }
-# Sunrise's settings write this into the runtime's home; a loader that is
+# MoonLight's settings write this into the runtime's home; a loader that is
 # already here is kept when they turn updates off. --update always checks.
-conf="\${LIBDISCORD_DATA_DIR:-\${XDG_DATA_HOME:-\$HOME/.local/share}/discord-phoenix}/sunrise/launcher.conf"
-# The update channel is launcher.conf's, or SUNRISE_CHANNEL's (the installer's
-# --channel), which is saved there for Sunrise's settings and later starts. It
+conf="\${LIBDISCORD_DATA_DIR:-\${XDG_DATA_HOME:-\$HOME/.local/share}/discord-phoenix}/moonlight/launcher.conf"
+# The update channel is launcher.conf's, or MOONLIGHT_CHANNEL's (the installer's
+# --channel), which is saved there for MoonLight's settings and later starts. It
 # is unset after, so a restart follows a switch made in the settings since.
 channel=\$(sed -n 's/^ *channel *= *//p' "\$conf" 2>/dev/null | tail -n 1 | tr -d ' \\r')
 [ "\$channel" = prerelease ] || channel=stable
-case \${SUNRISE_CHANNEL:-} in
+case \${MOONLIGHT_CHANNEL:-} in
    '') ;;
    stable | prerelease)
-      if [ "\$SUNRISE_CHANNEL" != "\$channel" ]; then
+      if [ "\$MOONLIGHT_CHANNEL" != "\$channel" ]; then
          mkdir -p "\${conf%/*}" &&
-            { grep -v '^ *channel *=' "\$conf" 2>/dev/null; echo "channel=\$SUNRISE_CHANNEL"; } >"\$conf.\$\$" &&
+            { grep -v '^ *channel *=' "\$conf" 2>/dev/null; echo "channel=\$MOONLIGHT_CHANNEL"; } >"\$conf.\$\$" &&
             mv -f "\$conf.\$\$" "\$conf"
       fi
-      channel=\$SUNRISE_CHANNEL
+      channel=\$MOONLIGHT_CHANNEL
       ;;
-   *) echo "Ignoring SUNRISE_CHANNEL=\$SUNRISE_CHANNEL, which is neither stable nor prerelease." >&2 ;;
+   *) echo "Ignoring MOONLIGHT_CHANNEL=\$MOONLIGHT_CHANNEL, which is neither stable nor prerelease." >&2 ;;
 esac
-unset SUNRISE_CHANNEL
+unset MOONLIGHT_CHANNEL
 base=\$site
 [ "\$channel" = prerelease ] && base=\$site/prerelease
 # Prerelease loaders carry -pre. in their version, so a loader from the other
@@ -305,27 +305,27 @@ case \$(cat "\$home/version" 2>/dev/null) in
    *) have=stable ;;
 esac
 manifest= version= kept=
-if [ "\${1:-}" = --update ] || [ ! -f "\$home/libsunrise.so" ] || [ "\$have" != "\$channel" ] ||
+if [ "\${1:-}" = --update ] || [ ! -f "\$home/libmoonlight.so" ] || [ "\$have" != "\$channel" ] ||
    ! grep -qx 'auto_update=false' "\$conf" 2>/dev/null; then
    manifest=\$(fetch --max-time 5 "\$base/version.json")
    version=\$(printf '%s\\n' "\$manifest" | sed -n 's/.*"loader": *"\([^"]*\)".*/\1/p')
 fi
 # A changed installer on the site rewrites this launcher, and the new one
 # carries on with this start. Any failure keeps this one.
-crc=\$(printf '%s\\n' "\$manifest" | sed -n 's/.*"sunrise-linux.sh": *\([0-9]*\).*/\1/p')
-if [ -n "\$crc" ] && [ "\${1:-}" != --update ] && [ -z "\${SUNRISE_SELF_UPDATED:-}" ] &&
+crc=\$(printf '%s\\n' "\$manifest" | sed -n 's/.*"moonlight-linux.sh": *\([0-9]*\).*/\1/p')
+if [ -n "\$crc" ] && [ "\${1:-}" != --update ] && [ -z "\${MOONLIGHT_SELF_UPDATED:-}" ] &&
    ! grep -qx 'auto_update=false' "\$conf" 2>/dev/null &&
    [ "\$crc" != "\$(cat "\$home/installer.crc" 2>/dev/null)" ]; then
    tmp=\$(mktemp "\$home/installer.XXXXXX")
-   if fetch --max-time 30 -o "\$tmp" "\$base/plugins/sunrise-linux.sh" &&
+   if fetch --max-time 30 -o "\$tmp" "\$base/plugins/moonlight-linux.sh" &&
       [ "\$(head -c 9 "\$tmp")" = '#!/bin/sh' ] && [ "\$(crc32 "\$tmp")" = "\$crc" ] &&
-      SUNRISE_SITE=\$site sh "\$tmp" --launcher-only "\$discord" >/dev/null 2>&1; then
+      MOONLIGHT_SITE=\$site sh "\$tmp" --launcher-only "\$discord" >/dev/null 2>&1; then
       rm -f "\$tmp"
-      exec env SUNRISE_SELF_UPDATED=1 "\$home/sunrise" "\$@"
+      exec env MOONLIGHT_SELF_UPDATED=1 "\$home/moonlight" "\$@"
    fi
    rm -f "\$tmp"
 fi
-unset SUNRISE_SELF_UPDATED
+unset MOONLIGHT_SELF_UPDATED
 # Discord's own installer adds a phoenix-<version> folder for each build and
 # deletes old ones, so a saved build there gives way to the newest one.
 case \$discord in
@@ -339,9 +339,9 @@ case \$discord in
       [ -n "\$newest" ] && discord=\$builds/phoenix-\$newest/\$rest
       ;;
 esac
-# The Discord build this start runs: one Sunrise's Updater tab staged, which
+# The Discord build this start runs: one MoonLight's Updater tab staged, which
 # the swap below moves in, else the one install-discord.sh recorded, else the
-# one Sunrise last saw in this AppImage (its runtime keys that by the file's
+# one MoonLight last saw in this AppImage (its runtime keys that by the file's
 # size and time).
 root=\${discord%/bin/*}
 build=
@@ -379,38 +379,38 @@ case \$old in
       ;;
 esac
 # A Discord older than the channel's pin keeps the loader it has until
-# Sunrise's Updater tab stages that pin, so the start that swaps it in brings
+# MoonLight's Updater tab stages that pin, so the start that swaps it in brings
 # the new loader too. Only a loader marked as downloading the pin by itself
 # (runtime-desktop/src/discord_update.rs) is kept, since an older one asks
 # only once, and only a folder install-discord.sh made can be staged.
 # Offline the newest loader comes as before.
 if [ "\$from" = "\$base/plugins/\$loader" ] && [ -n "\$version" ] && [ -n "\$build" ] &&
-   [ "\$have" = "\$channel" ] && grep -qaF 'sunrise-fetches-discord;' "\$home/libsunrise.so" 2>/dev/null &&
+   [ "\$have" = "\$channel" ] && grep -qaF 'moonlight-fetches-discord;' "\$home/libmoonlight.so" 2>/dev/null &&
    [ "\$root" != "\$discord" ] && [ -f "\$root/.install-discord" ] &&
    [ "\$version" != "\$(cat "\$home/version" 2>/dev/null)" ]; then
    pin=\$(fetch --max-time 5 "\$base/discord.json" | pinned "\$platform")
    case \$pin in *[!0-9.]* | .* | *.) pin= ;; esac
    if [ -n "\$pin" ] && older "\$build" "\$pin"; then
-      echo "Keeping Sunrise \$(cat "\$home/version") until Discord \$pin is downloaded." >&2
+      echo "Keeping MoonLight \$(cat "\$home/version") until Discord \$pin is downloaded." >&2
       version= kept=1
    fi
 fi
-if [ -n "\$version" ] && { [ "\${1:-}" = --update ] || [ ! -f "\$home/libsunrise.so" ] ||
+if [ -n "\$version" ] && { [ "\${1:-}" = --update ] || [ ! -f "\$home/libmoonlight.so" ] ||
    [ "\$version" != "\$(cat "\$home/version" 2>/dev/null)" ]; }; then
    # A captive portal's page would otherwise replace the loader, and ld.so
-   # skips a preload it can't map, starting Discord without Sunrise.
-   tmp=\$(mktemp "\$home/libsunrise.so.XXXXXX")
+   # skips a preload it can't map, starting Discord without MoonLight.
+   tmp=\$(mktemp "\$home/libmoonlight.so.XXXXXX")
    if fetch --max-time 60 -o "\$tmp" "\$from" &&
       [ -n "\$want" ] && [ "\$(crc32 "\$tmp")" = "\$want" ]; then
       # Stage the version before replacing the loader. Renaming it also works
       # when the previous version file is read-only.
       if [ ! -d "\$home/version" ] && printf '%s\\n' "\$version" >"\$tmp.version" &&
-         mv -f "\$tmp" "\$home/libsunrise.so" &&
+         mv -f "\$tmp" "\$home/libmoonlight.so" &&
          mv -fT "\$tmp.version" "\$home/version"; then
          :
       else
          rm -f "\$tmp" "\$tmp.version"
-         echo "Couldn't install the verified Sunrise loader in \$home." >&2
+         echo "Couldn't install the verified MoonLight loader in \$home." >&2
          [ "\${1:-}" != --update ] || exit 1
       fi
    else
@@ -419,23 +419,23 @@ if [ -n "\$version" ] && { [ "\${1:-}" = --update ] || [ ! -f "\$home/libsunrise
    fi
 fi
 if [ "\${1:-}" = --update ]; then
-   { [ -n "\$version" ] || [ -n "\$kept" ]; } && [ -f "\$home/libsunrise.so" ]
+   { [ -n "\$version" ] || [ -n "\$kept" ]; } && [ -f "\$home/libmoonlight.so" ]
    exit \$?
 fi
 # Without the loader Discord would only show its access gate.
-if [ ! -f "\$home/libsunrise.so" ]; then
-   msg="Sunrise hasn't been downloaded yet. Check your connection and open Sunrise again."
-   command -v notify-send >/dev/null 2>&1 && notify-send -a Sunrise Sunrise "\$msg"
+if [ ! -f "\$home/libmoonlight.so" ]; then
+   msg="MoonLight hasn't been downloaded yet. Check your connection and open MoonLight again."
+   command -v notify-send >/dev/null 2>&1 && notify-send -a MoonLight MoonLight "\$msg"
    echo "\$msg" >&2
    exit 1
 fi
 while [ "\${1:-}" = --no-runtime ] || [ "\${1:-}" = --gate-only ]; do
-   export SUNRISE_GATE_ONLY=1
+   export MOONLIGHT_GATE_ONLY=1
    shift
 done
 # A second Discord hands off to the running one and exits, so one running
-# without Sunrise is restarted with it.
-pids= sunrise=
+# without MoonLight is restarted with it.
+pids= moonlight=
 # Forking readlink, tr, and grep per process took seconds on a busy desktop.
 # awk reads each exe target literally from the first " -> ".
 exes=\$(QUOTING_STYLE=literal ls -l /proc/[0-9]*/exe 2>/dev/null | D=" -> \$discord" awk '
@@ -444,9 +444,9 @@ exes=\$(QUOTING_STYLE=literal ls -l /proc/[0-9]*/exe 2>/dev/null | D=" -> \$disc
 envs=\$(grep -lxzF "APPIMAGE=\$discord" /proc/[0-9]*/environ 2>/dev/null | sed 's|/environ\$||')
 for p in \$(printf '%s\\n' \$exes \$envs | sort -u); do
    pids="\$pids \${p#/proc/}"
-   grep -q libsunrise "\$p/maps" 2>/dev/null && sunrise=1
+   grep -q libmoonlight "\$p/maps" 2>/dev/null && moonlight=1
 done
-if [ -n "\$pids" ] && [ -z "\$sunrise" ]; then
+if [ -n "\$pids" ] && [ -z "\$moonlight" ]; then
    kill \$pids 2>/dev/null
    for _ in 1 2 3 4 5 6 7 8 9 10; do
       alive=
@@ -455,11 +455,11 @@ if [ -n "\$pids" ] && [ -z "\$sunrise" ]; then
       sleep 0.5
    done
 fi
-# A build Sunrise's Updater tab staged beside the folder install-discord.sh
-# made replaces that folder while no Discord with Sunrise runs from it. Both
+# A build MoonLight's Updater tab staged beside the folder install-discord.sh
+# made replaces that folder while no Discord with MoonLight runs from it. Both
 # carry the script's marker, so nothing else is ever moved or removed.
 root=\${discord%/bin/*}
-if [ -z "\$sunrise" ] && [ "\$root" != "\$discord" ] && [ -f "\$root/.install-discord" ]; then
+if [ -z "\$moonlight" ] && [ "\$root" != "\$discord" ] && [ -f "\$root/.install-discord" ]; then
    for staged in "\$root.update"/*/; do
       staged=\${staged%/}
       case \$staged in *.partial) continue ;; esac
@@ -496,33 +496,33 @@ case \$build in
             failed=1
          fi
          if [ -n "\$failed" ]; then
-            msg="Sunrise couldn't carry your login over to Discord \$build, so it may ask you to sign in again."
-            command -v notify-send >/dev/null 2>&1 && notify-send -a Sunrise Sunrise "\$msg"
+            msg="MoonLight couldn't carry your login over to Discord \$build, so it may ask you to sign in again."
+            command -v notify-send >/dev/null 2>&1 && notify-send -a MoonLight MoonLight "\$msg"
             echo "\$msg" >&2
          fi
          : >"\$home/login-copied"
       fi
       ;;
 esac
-export LD_PRELOAD="\$home/libsunrise.so\${LD_PRELOAD:+:\$LD_PRELOAD}"
+export LD_PRELOAD="\$home/libmoonlight.so\${LD_PRELOAD:+:\$LD_PRELOAD}"
 EOF
 if [ -n "$runner" ]; then
-   echo "exec $(q "$runner") \"\$discord\" \"\$@\"" >>"$home/sunrise.new"
+   echo "exec $(q "$runner") \"\$discord\" \"\$@\"" >>"$home/moonlight.new"
 else
-   echo 'exec "$discord" "$@"' >>"$home/sunrise.new"
+   echo 'exec "$discord" "$@"' >>"$home/moonlight.new"
 fi
-chmod +x "$home/sunrise.new"
-mv -f "$home/sunrise.new" "$home/sunrise"
+chmod +x "$home/moonlight.new"
+mv -f "$home/moonlight.new" "$home/moonlight"
 
 # Expose the installed launcher on desktop-less systems without replacing a
 # command that a package or the user already put there.
 if [ ! -e "$terminal_entry" ] && [ ! -L "$terminal_entry" ]; then
-   mkdir -p "${terminal_entry%/*}" && ln -sT "$home/sunrise" "$terminal_entry" || true
+   mkdir -p "${terminal_entry%/*}" && ln -sT "$home/moonlight" "$terminal_entry" || true
 fi
-if [ -L "$terminal_entry" ] && [ "$(readlink "$terminal_entry")" = "$home/sunrise" ]; then
+if [ -L "$terminal_entry" ] && [ "$(readlink "$terminal_entry")" = "$home/moonlight" ]; then
    echo "Terminal launcher: $terminal_entry"
 else
-   echo "Terminal launcher: $home/sunrise"
+   echo "Terminal launcher: $home/moonlight"
 fi
 exec_args=
 [ -n "$no_runtime" ] && exec_args=" --no-runtime"
@@ -532,22 +532,22 @@ exec_args=
 if mkdir -p "${icon%/*}" 2>/dev/null && cat 2>/dev/null >"$icon" <<'EOF'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
   <rect x="4" y="4" width="112" height="112" rx="26" fill="#2b2d31"/>
-  <circle cx="74" cy="36" r="17" fill="#f2b04e"/>
+  <path d="M74 18 A 18 18 0 1 0 92 36 A 14.4 14.4 0 0 1 74 18 Z" fill="#c9d4f5"/>
   <path d="M16 82 C 35 56, 52 56, 63 74 C 74 56, 91 54, 105 66" fill="none" stroke="#f2f2f0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
 EOF
 then
    :
 else
-   echo "Couldn't write Sunrise's icon to $icon, so the menu shows a generic one." >&2
+   echo "Couldn't write MoonLight's icon to $icon, so the menu shows a generic one." >&2
 fi
 cat >"$menu_entry" <<EOF
 [Desktop Entry]
 Type=Application
-Name=Sunrise
-Comment=Discord with Sunrise
-Exec="$home/sunrise"$exec_args %U
-Icon=tools.sunrise.Sunrise
+Name=MoonLight
+Comment=Discord with MoonLight
+Exec="$home/moonlight"$exec_args %U
+Icon=tools.moonlight.MoonLight
 Terminal=false
 Categories=Network;InstantMessaging;
 MimeType=x-scheme-handler/discord;
@@ -574,24 +574,24 @@ cat >"$entry" <<EOF
 [Desktop Entry]
 Type=Application
 Name=Discord
-Comment=Discord with Sunrise
-Exec="$home/sunrise"$exec_args %U
+Comment=Discord with MoonLight
+Exec="$home/moonlight"$exec_args %U
 Icon=$discord_icon
 StartupWMClass=com.discord.libdiscord
 NoDisplay=true
 Terminal=false
 Categories=Network;InstantMessaging;
-# Kept so a discord:// default saved for this entry still opens Sunrise.
+# Kept so a discord:// default saved for this entry still opens MoonLight.
 MimeType=x-scheme-handler/discord;
 EOF
 # For when the plugin runtime crashes on a Discord build it doesn't know yet.
 cat >"$gate_entry" <<EOF
 [Desktop Entry]
 Type=Application
-Name=Sunrise (access gate only)
+Name=MoonLight (access gate only)
 Comment=Discord past the access gate, without plugins
-Exec="$home/sunrise" --no-runtime %U
-Icon=tools.sunrise.Sunrise
+Exec="$home/moonlight" --no-runtime %U
+Icon=tools.moonlight.MoonLight
 Terminal=false
 Categories=Network;InstantMessaging;
 EOF
@@ -607,17 +607,17 @@ else
 fi
 
 if [ -n "$launcher_only" ]; then
-   echo "Sunrise's launcher is refreshed."
+   echo "MoonLight's launcher is refreshed."
    exit 0
 fi
 
 # First download now, so a missing network shows up here rather than as a
-# Discord without Sunrise.
-echo "Downloading Sunrise${channel:+ ($channel)}..."
-if SUNRISE_CHANNEL=$channel "$home/sunrise" --update; then
-   echo "Sunrise is installed. Open \"Sunrise\" from your app menu to start Discord with it."
+# Discord without MoonLight.
+echo "Downloading MoonLight${channel:+ ($channel)}..."
+if MOONLIGHT_CHANNEL=$channel "$home/moonlight" --update; then
+   echo "MoonLight is installed. Open \"MoonLight\" from your app menu to start Discord with it."
 else
-   echo "Couldn't complete the Sunrise loader update. Run the installer again to retry." >&2
+   echo "Couldn't complete the MoonLight loader update. Run the installer again to retry." >&2
    exit 1
 fi
 echo "It runs Discord from $discord: if you move or replace that file, run this again."

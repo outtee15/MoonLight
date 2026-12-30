@@ -11,7 +11,7 @@ use std::{
    ops::Range,
 };
 
-use sunrise_hook::{
+use moonlight_hook::{
    arm64::Insn,
    image::Image,
 };
@@ -718,7 +718,7 @@ fn thumb_getter(ix: &Index<'_>, at: usize) -> Option<usize> {
 mod tests {
    use std::borrow::Cow;
 
-   use sunrise_hook::image::{
+   use moonlight_hook::image::{
       DataHits,
       Format,
       Image,

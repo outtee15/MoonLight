@@ -1,7 +1,7 @@
 use std::cell::RefCell;
 
-use exports::sunrise::plugin::ui_handler::Event;
-use sunrise::plugin::{
+use exports::moonlight::plugin::ui_handler::Event;
+use moonlight::plugin::{
    gateway::{
       Filter,
       Payload,
@@ -31,18 +31,18 @@ use sunrise::plugin::{
       mount,
    },
 };
-use sunrise_sdk::{
+use moonlight_sdk::{
    Event as Gateway,
    Slot,
 };
 
-#[derive(Clone, Copy, PartialEq, Eq, sunrise_sdk::Tag)]
+#[derive(Clone, Copy, PartialEq, Eq, moonlight_sdk::Tag)]
 enum Hook {
    Button,
    Presence,
 }
 
-#[derive(Clone, Copy, sunrise_sdk::Choice)]
+#[derive(Clone, Copy, moonlight_sdk::Choice)]
 enum Mode {
    #[choice(value = "friends", label = "Online friends")]
    Friends,
@@ -52,7 +52,7 @@ enum Mode {
    Both,
 }
 
-#[derive(sunrise_sdk::Settings)]
+#[derive(moonlight_sdk::Settings)]
 struct Options {
    #[setting(key = "mode", title = "Show in server list", default = Mode::Friends)]
    mode: Mode,
@@ -120,7 +120,7 @@ async fn refresh() {
 
 struct ServerListIndicators;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    platform: "desktop",
    grants: [gateway],
    settings: Options,

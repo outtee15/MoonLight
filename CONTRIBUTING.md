@@ -4,7 +4,7 @@ Read [AGENTS.md](AGENTS.md) before changing code. It maps the crates, the build 
 
 ## Where changes land
 
-Open a pull request against the `sunrise` branch.
+Open a pull request against the `moonlight` branch.
 
 ## Plugin tests
 
@@ -38,5 +38,5 @@ Scenarios run the plugin with no real Discord. When what a plugin does only show
 - Keep clippy clean on every target the change touches. AGENTS.md lists them.
 - Cut everything the change does not need: single-use helpers, repeated literals that one function can build, tag enums or options with one value, unreachable branches, checks for states something earlier already rules out, overlapping tests, and comments that restate code. Reuse what the codebase already has instead of adding a parallel version, and never remove an API or feature to make a diff smaller.
 - Test the change yourself on a real client before uploading, and say in the pull request or commit message which clients, OS versions and Discord builds you ran it on, what you checked, and which clients you did not test. This holds for changes written with an AI agent too: run what it wrote, since a clean build does not exercise the bridge, hooks or UI.
-- When a change alters what anyone sees (a plugin's rows, buttons, panels or settings, a theme, a Sunrise page), add screenshots or a short recording of it on each client you tested, in the pull request description. A visual change without them is not reviewed.
+- When a change alters what anyone sees (a plugin's rows, buttons, panels or settings, a theme, a MoonLight page), add screenshots or a short recording of it on each client you tested, in the pull request description. A visual change without them is not reviewed.
 - Never include tokens, message content or private account details in commits, logs or screenshots. Take screenshots on a test account, or blur chats, names and servers first.

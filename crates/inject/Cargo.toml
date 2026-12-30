@@ -1,6 +1,6 @@
 [package]
-name = "sunrise-inject"
-description = "Starts Desktop Phoenix with sunrise.dll loaded"
+name = "moonlight-inject"
+description = "Starts Desktop Phoenix with moonlight.dll loaded"
 edition.workspace = true
 license.workspace = true
 version.workspace = true

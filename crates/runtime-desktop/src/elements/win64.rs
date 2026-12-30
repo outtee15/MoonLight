@@ -12,10 +12,10 @@ use super::Call;
 
 unsafe extern "C-unwind" {
    /// Entered by a hook's detour with its `fn(&Call) -> usize` in `rax`.
-   #[link_name = "sunrise_elements_enter"]
+   #[link_name = "moonlight_elements_enter"]
    pub fn enter();
-   #[link_name = "sunrise_elements_forward"]
-   fn sunrise_elements_forward(target: unsafe extern "C" fn(), call: &Call) -> usize;
+   #[link_name = "moonlight_elements_forward"]
+   fn moonlight_elements_forward(target: unsafe extern "C" fn(), call: &Call) -> usize;
 }
 
 /// Calls `target` with the places of `call`.
@@ -24,18 +24,18 @@ unsafe extern "C-unwind" {
 /// `target` takes what `call` holds, in at most ten places.
 pub unsafe fn forward(target: unsafe extern "C" fn(), call: &Call) -> usize {
    // SAFETY: forwarded from the caller.
-   unsafe { sunrise_elements_forward(target, call) }
+   unsafe { moonlight_elements_forward(target, call) }
 }
 
 // `Call` is `#[repr(C)]`: `x` at 0, ten places, and `d` at 0x50. A caller's
 // place `n` is at `rsp + 8 + 8 * n` on entry, under the return address.
 std::arch::global_asm!(
    ".text",
-   ".globl sunrise_elements_enter",
-   ".def sunrise_elements_enter; .scl 2; .type 32; .endef",
+   ".globl moonlight_elements_enter",
+   ".def moonlight_elements_enter; .scl 2; .type 32; .endef",
    ".p2align 4",
-   ".seh_proc sunrise_elements_enter",
-   "sunrise_elements_enter:",
+   ".seh_proc moonlight_elements_enter",
+   "moonlight_elements_enter:",
    // Home space, then the `Call`, keeping `rsp` 16-byte aligned for the call.
    "sub rsp, 0x98",
    ".seh_stackalloc 0x98",
@@ -66,11 +66,11 @@ std::arch::global_asm!(
    "ret",
    ".seh_endproc",
    "",
-   ".globl sunrise_elements_forward",
-   ".def sunrise_elements_forward; .scl 2; .type 32; .endef",
+   ".globl moonlight_elements_forward",
+   ".def moonlight_elements_forward; .scl 2; .type 32; .endef",
    ".p2align 4",
-   ".seh_proc sunrise_elements_forward",
-   "sunrise_elements_forward:",
+   ".seh_proc moonlight_elements_forward",
+   "moonlight_elements_forward:",
    // Home space and places four to nine, aligned for the call.
    "sub rsp, 0x58",
    ".seh_stackalloc 0x58",

@@ -1,4 +1,4 @@
-//! Shared Sunrise theme parser, semantic token mapper, and persistence layer.
+//! Shared MoonLight theme parser, semantic token mapper, and persistence layer.
 //!
 //! Platform-agnostic core consumed by desktop (`ManaTheme` semantic engine),
 //! mobile, and the theme catalog / Settings UI.

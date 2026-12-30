@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use sunrise_hook::arm64::Insn;
+use moonlight_hook::arm64::Insn;
 
 use crate::{
    Found,
@@ -1312,7 +1312,7 @@ pub(crate) fn loader(ix: &Index<'_>, key: &[u8]) -> Found<usize> {
 mod tests {
    use super::*;
    use crate::index::{op, test_image::{BASE, image}};
-   use sunrise_hook::image::Format;
+   use moonlight_hook::image::Format;
 
    fn check<T>(code: Vec<u8>, read: impl FnOnce(&Index<'_>, &[Step]) -> T) -> T {
       let isa = Isa::X86_64 { win64: true };

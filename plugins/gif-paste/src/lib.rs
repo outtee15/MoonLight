@@ -1,6 +1,6 @@
 use std::cell::RefCell;
 
-use sunrise::plugin::{
+use moonlight::plugin::{
    log::{
       Level,
       write,
@@ -10,7 +10,7 @@ use sunrise::plugin::{
       take,
    },
 };
-use sunrise_sdk::Tweak;
+use moonlight_sdk::Tweak;
 
 thread_local! {
    static HELD: RefCell<Option<Held>> = const { RefCell::new(None) };
@@ -18,12 +18,12 @@ thread_local! {
 
 struct GifPaste;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    platform: "desktop",
    grants: [],
    description: "Puts a GIF chosen in the picker into the message box instead of sending it (Desktop)",
    version: "0.1.0",
-   author: "Sunrise",
+   author: "MoonLight",
 )]
 impl Plugin for GifPaste {
    async fn init() -> Result<(), String> {

@@ -5,7 +5,7 @@
 
 use std::collections::HashMap;
 
-use sunrise_hook::image::Image;
+use moonlight_hook::image::Image;
 
 const MAGIC: [u8; 4] = [0x03, 0x02, 0x23, 0x07];
 /// Real shader modules are tens of KB.

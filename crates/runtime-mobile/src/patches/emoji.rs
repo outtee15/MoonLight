@@ -1,9 +1,9 @@
 //! Custom emoji and sticker presses in the picker under the message box, for
-//! `sunrise.messages.onEmojiPick` and `onStickerPick`, and Phoenix's emoji
+//! `moonlight.messages.onEmojiPick` and `onStickerPick`, and Phoenix's emoji
 //! check, which while a handler exists stops locking emojis that need Nitro in
 //! the message box.
 
-use sunrise_ui_mobile::Op;
+use moonlight_ui_mobile::Op;
 
 use crate::{
    bridge,
@@ -30,9 +30,9 @@ pub(super) fn pick(input: i32, id: &str, frame: &[u8]) -> Vec<Op> {
    let wasm = id
       .parse()
       .ok()
-      .and_then(|emoji| sunrise_runtime::wasm_emoji_pick(emoji, channel));
+      .and_then(|emoji| moonlight_runtime::wasm_emoji_pick(emoji, channel));
    let Some(insert) = wasm.or_else(|| {
-      sunrise_runtime::engine().and_then(|engine| pick_emoji(&engine, id, &context))
+      moonlight_runtime::engine().and_then(|engine| pick_emoji(&engine, id, &context))
    }) else {
       give_back(frame);
       return Vec::new();
@@ -59,8 +59,8 @@ pub(super) fn pick_sticker_press(id: &str, frame: &[u8]) -> Vec<Op> {
    let channel = context.channel_id.as_deref().and_then(|id| id.parse().ok());
    let taken = id
       .parse()
-      .is_ok_and(|sticker| sunrise_runtime::wasm_sticker_pick(sticker, channel))
-      || sunrise_runtime::engine().is_some_and(|engine| pick_sticker(&engine, id, &context));
+      .is_ok_and(|sticker| moonlight_runtime::wasm_sticker_pick(sticker, channel))
+      || moonlight_runtime::engine().is_some_and(|engine| pick_sticker(&engine, id, &context));
    if !taken {
       give_back(frame);
    }
@@ -160,7 +160,7 @@ mod check {
       },
    };
 
-   use sunrise_hook::{
+   use moonlight_hook::{
       Hook,
       Inline,
    };
@@ -183,8 +183,8 @@ mod check {
    }
 
    fn hook_check() -> Option<(Inline, usize)> {
-      let image = &sunrise_runtime::state()?.image;
-      let found = crate::located::get("emoji_check", image, true, sunrise_sigs::locate::emoji_check)
+      let image = &moonlight_runtime::state()?.image;
+      let found = crate::located::get("emoji_check", image, true, moonlight_sigs::locate::emoji_check)
          .inspect_err(|err| log::warn!("emoji check: {err}, Nitro-locked emojis stay locked"))
          .ok()?;
       // On Android, ShadowHook picks ARM or Thumb by bit 0, and arm32 code is

@@ -12,7 +12,7 @@ use iced_x86::{
    FlowControl,
    Mnemonic,
 };
-use sunrise_hook::arm64::Insn;
+use moonlight_hook::arm64::Insn;
 
 use crate::{
    Found,

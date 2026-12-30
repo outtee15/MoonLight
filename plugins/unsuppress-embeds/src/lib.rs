@@ -3,7 +3,7 @@ use std::{
    collections::HashSet,
 };
 
-use sunrise::plugin::{
+use moonlight::plugin::{
    discord_write::{
       Write,
       WriteMethod,
@@ -79,7 +79,7 @@ async fn toggle(message: &Message) {
 
 struct UnsuppressEmbeds;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    grants: [discord_write],
    description: "Suppresses or unsuppresses embeds on messages from the message menu",
    version: "1.0.0",

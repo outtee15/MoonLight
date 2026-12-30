@@ -1,11 +1,11 @@
 //! The channel sidebar's width, the channel header toolbar's member list
-//! button and the channel list's rows, which `sunrise.ui.collapseChannels`,
+//! button and the channel list's rows, which `moonlight.ui.collapseChannels`,
 //! `addHeaderButton` and `addChannelDecoration` patch.
 
 use std::collections::HashMap;
 
 use iced_x86::Mnemonic;
-use sunrise_hook::arm64::Insn;
+use moonlight_hook::arm64::Insn;
 
 use crate::{
    Found,

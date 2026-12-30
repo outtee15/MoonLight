@@ -5,7 +5,7 @@ use std::str::FromStr;
 use crate::{
    discord::RequestFilter,
    remote::percent_decode,
-   wasm::bindings::sunrise::plugin::discord::{
+   wasm::bindings::moonlight::plugin::discord::{
       Endpoint,
       Method,
       Request,

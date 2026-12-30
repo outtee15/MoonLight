@@ -1,10 +1,10 @@
 use std::cell::RefCell;
 
-use exports::sunrise::plugin::{
+use exports::moonlight::plugin::{
    messages_handler,
    rewrite_handler,
 };
-use sunrise::plugin::{
+use moonlight::plugin::{
    gateway::{
       Filter,
       Payload,
@@ -20,7 +20,7 @@ use sunrise::plugin::{
    },
    types::Place,
 };
-use sunrise_sdk::Event;
+use moonlight_sdk::Event;
 
 /// Tracking parameters on every host. A trailing `*` matches any suffix.
 const EVERYWHERE: &[&str] = &[
@@ -398,7 +398,7 @@ thread_local! {
 
 struct ClearUrls;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    grants: [rewrite, messages],
    description: "Removes tracking parameters from links you send and receive",
    version: "0.4.0",

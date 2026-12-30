@@ -1,4 +1,4 @@
-//! The first-launch modal: how the launcher starts Sunrise, saved to
+//! The first-launch modal: how the launcher starts MoonLight, saved to
 //! `launcher.conf` however it is closed. A modal hook that installed but never
 //! draws is a silent failure only this notices, so a modal that stays undrawn
 //! hands over to [`crate::recovery`].
@@ -19,7 +19,7 @@ use std::{
    },
 };
 
-use sunrise_runtime::discord;
+use moonlight_runtime::discord;
 
 use crate::{
    config::{
@@ -44,7 +44,7 @@ static ANSWERED: AtomicBool = AtomicBool::new(false);
 /// Shows the modal once Discord draws, on a thread of its own.
 pub fn start() {
    let _ = thread::Builder::new()
-      .name("sunrise-onboarding".to_owned())
+      .name("moonlight-onboarding".to_owned())
       .spawn(run);
 }
 
@@ -89,25 +89,25 @@ fn spec() -> PageModalSpec {
          }
       };
    PageModalSpec {
-      title:    "Welcome to Sunrise".to_owned(),
+      title:    "Welcome to MoonLight".to_owned(),
       sections: vec![
          ModalSection::Text {
             title: None,
-            text:  "Sunrise is running inside Discord. Choose how it starts; you can change this \
-                    any time in User Settings -> Sunrise -> General."
+            text:  "MoonLight is running inside Discord. Choose how it starts; you can change this \
+                    any time in User Settings -> MoonLight -> General."
                .to_owned(),
          },
          switch(
-            "sunrise-onboard-auto-start",
-            "Start Sunrise on login",
-            "Open Discord with Sunrise when you sign in to your computer.",
+            "moonlight-onboard-auto-start",
+            "Start MoonLight on login",
+            "Open Discord with MoonLight when you sign in to your computer.",
             config.auto_start,
             |config, on| config.auto_start = on,
          ),
          switch(
-            "sunrise-onboard-auto-update",
+            "moonlight-onboard-auto-update",
             "Check for updates at start",
-            "Check GitHub for a newer Sunrise each time Discord starts, and ask before installing it.",
+            "Check GitHub for a newer MoonLight each time Discord starts, and ask before installing it.",
             config.auto_update,
             |config, on| config.auto_update = on,
          ),

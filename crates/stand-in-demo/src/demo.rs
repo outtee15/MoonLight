@@ -35,7 +35,7 @@ pub fn main() -> misstep::Result<()> {
       [run, stand_in, loader, home] if run == "run" => {
          scenario(Path::new(stand_in), Path::new(loader), Path::new(home))
       },
-      _ => bail!("usage: stand-in-demo [run <libstand_in.so> <libsunrise.so> <home>]"),
+      _ => bail!("usage: stand-in-demo [run <libstand_in.so> <libmoonlight.so> <home>]"),
    }
 }
 
@@ -52,7 +52,7 @@ fn build_and_run() -> misstep::Result<()> {
          "-p",
          "stand-in",
          "-p",
-         "sunrise-loader",
+         "moonlight-loader",
       ])
       .status()
       .context("running cargo")?;
@@ -88,7 +88,7 @@ fn build_and_run() -> misstep::Result<()> {
    let release = target.join("release");
    scenario(
       &release.join("libstand_in.so"),
-      &release.join("libsunrise.so"),
+      &release.join("libmoonlight.so"),
       &home,
    )
 }

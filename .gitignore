@@ -12,6 +12,7 @@
 !Cargo.toml
 !CONTRIBUTING.md
 !NOTICE
+!clippy.toml
 !README.md
 !flake.lock
 !flake.nix
@@ -43,9 +44,9 @@
 !crates/plugin-harness/tests/plugins/*.rs
 !crates/inject/testdata/
 !crates/inject/testdata/*.bin
-!crates/runtime/sunrise.d.ts
+!crates/runtime/moonlight.d.ts
 !crates/ui-desktop/src/dashboard.html
-!crates/ui-desktop/src/tools.sunrise.Sunrise.png
+!crates/ui-desktop/src/tools.moonlight.MoonLight.png
 !crates/themes/src/mobile/*.in
 !crates/themes/tests/
 !crates/themes/tests/*.rs
@@ -57,8 +58,8 @@
 !crates/patcher/keys/
 !crates/patcher/keys/README.md
 !crates/patcher/keys/lineage
-!crates/patcher/keys/sunrise.der
-!crates/patcher/keys/sunrise.pk8
+!crates/patcher/keys/moonlight.der
+!crates/patcher/keys/moonlight.pk8
 
 !docs/
 !docs/phoenix-*.json

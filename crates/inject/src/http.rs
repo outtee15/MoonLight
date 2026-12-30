@@ -473,7 +473,7 @@ fn get(
    mut sink: impl FnMut(&[u8], Option<u64>) -> misstep::Result<()>,
 ) -> misstep::Result<Option<u64>> {
    let target = Target::parse(url)?;
-   let agent = wide("Sunrise");
+   let agent = wide("MoonLight");
    // SAFETY: `agent` is NUL-terminated.
    let session = Handle::new(
       unsafe {
@@ -738,7 +738,7 @@ mod tests {
       length: Option<usize>,
    ) -> (String, thread::JoinHandle<()>) {
       let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-      let url = format!("http://{}/sunrise.dll", listener.local_addr().unwrap());
+      let url = format!("http://{}/moonlight.dll", listener.local_addr().unwrap());
       let server = thread::spawn(move || {
          let (mut stream, _) = listener.accept().unwrap();
          let mut head = Vec::new();
@@ -774,9 +774,9 @@ mod tests {
          Duration::ZERO,
          None,
       );
-      let dir = std::env::temp_dir().join(format!("sunrise-http-slow-{}", std::process::id()));
+      let dir = std::env::temp_dir().join(format!("moonlight-http-slow-{}", std::process::id()));
       fs::create_dir_all(&dir).unwrap();
-      let dest = dir.join("sunrise.dll");
+      let dest = dir.join("moonlight.dll");
       let mut seen = Vec::new();
       let cancel = AtomicBool::new(false);
       crate::http::download(
@@ -810,9 +810,9 @@ mod tests {
          Duration::from_millis(500),
          Some(4),
       );
-      let dir = std::env::temp_dir().join(format!("sunrise-http-stalled-{}", std::process::id()));
+      let dir = std::env::temp_dir().join(format!("moonlight-http-stalled-{}", std::process::id()));
       fs::create_dir_all(&dir).unwrap();
-      let dest = dir.join("sunrise.dll");
+      let dest = dir.join("moonlight.dll");
       let cancel = AtomicBool::new(false);
       let result =
          crate::http::download(&url, &dest, Duration::from_millis(100), &cancel, |_, _| {
@@ -827,9 +827,9 @@ mod tests {
    #[test]
    fn a_cancel_stops_a_stalled_download_before_its_timeout() {
       let (url, server) = start_server(Vec::new(), Duration::ZERO, Duration::from_secs(2), Some(4));
-      let dir = std::env::temp_dir().join(format!("sunrise-http-cancel-{}", std::process::id()));
+      let dir = std::env::temp_dir().join(format!("moonlight-http-cancel-{}", std::process::id()));
       fs::create_dir_all(&dir).unwrap();
-      let dest = dir.join("sunrise.dll");
+      let dest = dir.join("moonlight.dll");
       let cancel = AtomicBool::new(false);
       let started = Instant::now();
       let result = thread::scope(|scope| {
@@ -864,11 +864,11 @@ mod tests {
    #[test]
    fn parses_the_urls_the_launcher_fetches() {
       let loader =
-         Target::parse("https://updates.example.com/plugins/sunrise-windows-x86_64.dll").unwrap();
+         Target::parse("https://updates.example.com/plugins/moonlight-windows-x86_64.dll").unwrap();
       assert!(loader.secure);
       assert_eq!(loader.host, "updates.example.com");
       assert_eq!(loader.port, 443);
-      assert_eq!(loader.path, "/plugins/sunrise-windows-x86_64.dll");
+      assert_eq!(loader.path, "/plugins/moonlight-windows-x86_64.dll");
 
       let local = Target::parse("http://127.0.0.1:8765/version.json").unwrap();
       assert!(!local.secure);

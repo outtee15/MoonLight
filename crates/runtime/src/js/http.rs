@@ -1,4 +1,4 @@
-//! `sunrise.fetch` and `sunrise.discord`.
+//! `moonlight.fetch` and `moonlight.discord`.
 
 use std::sync::{
    Arc,
@@ -175,10 +175,10 @@ fn allow(
    ))
 }
 
-/// Whether a `sunrise.discord.voice` call is still running.
+/// Whether a `moonlight.discord.voice` call is still running.
 static BUSY: AtomicBool = AtomicBool::new(false);
 
-/// `sunrise.discord.voice(action)`, Discord's own mute, deafen and leave.
+/// `moonlight.discord.voice(action)`, Discord's own mute, deafen and leave.
 fn voice<'js>(
    ctx: &Ctx<'js>,
    plugin: &str,
@@ -217,7 +217,7 @@ fn voice<'js>(
    })
 }
 
-/// `sunrise.discord`, Discord's API on the app's own client and session.
+/// `moonlight.discord`, Discord's API on the app's own client and session.
 ///
 /// It has `request(path, init)`, `get` and `delete(path, init)`, `post`, `put`
 /// and `patch(path, body, init)`, and `onRequest(filter, handler)`.

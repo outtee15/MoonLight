@@ -1,8 +1,8 @@
 //! Keyboard shortcuts in Discord's main window for Desktop Phoenix.
 //!
-//! Pressing `Ctrl+Shift+X` while Discord Phoenix is focused opens the Sunrise
+//! Pressing `Ctrl+Shift+X` while Discord Phoenix is focused opens the MoonLight
 //! `DevTools` / Runtime Console without a global hotkey that would steal it
-//! from browsers or editors, and plugin shortcuts (`sunrise.ui.addShortcut`)
+//! from browsers or editors, and plugin shortcuts (`moonlight.ui.addShortcut`)
 //! come the same way.
 //!
 //! A `WH_GETMESSAGE` hook on the window's thread sees each key as it leaves
@@ -196,7 +196,7 @@ fn class_name(hwnd: *mut c_void) -> String {
    String::from_utf16_lossy(name.get(..len).unwrap_or_default())
 }
 
-/// Whether a key press is Sunrise's: `Ctrl+Shift+X`, a plugin's shortcut, or F1
+/// Whether a key press is MoonLight's: `Ctrl+Shift+X`, a plugin's shortcut, or F1
 /// while the `no-f1` tweak holds it.
 fn take_key(wparam: usize, lparam: isize) -> bool {
    // Repeats too, or holding F1 reaches Discord after the first press.
@@ -253,7 +253,7 @@ unsafe extern "system" fn enum_discord_windows(hwnd: *mut c_void, lparam: isize)
          return 1;
       }
       let class = class_name(hwnd);
-      if class == "SunriseTrayWindow" {
+      if class == "MoonLightTrayWindow" {
          return 1;
       }
       // Minimized, it has no size to go by.
@@ -375,7 +375,7 @@ pub fn start_window_hook() {
       return;
    }
    let _ = thread::Builder::new()
-      .name("sunrise-hwnd".to_owned())
+      .name("moonlight-hwnd".to_owned())
       .spawn(|| {
          // Started in the tray, Discord shows no window until it is opened.
          while !hook_window_thread() {

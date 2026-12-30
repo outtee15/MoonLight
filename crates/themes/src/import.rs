@@ -30,7 +30,7 @@ pub enum ImportError {
    NotUtf8,
    #[error("{reason}")]
    Invalid { reason: String },
-   #[error("the theme sets no colors Sunrise can apply")]
+   #[error("the theme sets no colors MoonLight can apply")]
    NoTokens,
    #[error("saving {file}: {source}")]
    Save {
@@ -283,7 +283,7 @@ mod tests {
          .expect("clock")
          .as_nanos();
       let dir = std::env::temp_dir().join(format!(
-         "sunrise-themes-import-{}-{stamp}",
+         "moonlight-themes-import-{}-{stamp}",
          std::process::id()
       ));
       let themes = dir.join("themes");

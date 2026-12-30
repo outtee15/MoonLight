@@ -1,7 +1,7 @@
-//! The files the installer (`sunrise-setup.exe`, packed by
+//! The files the installer (`moonlight-setup.exe`, packed by
 //! `web/tools/pack-windows.ts`) carries after the launcher's own image, so it
-//! installs Sunrise with nothing to download: a brotli-compressed tar of
-//! `files/sunrise.dll`, `files/version.txt` and `files/plugins/`, its length
+//! installs MoonLight with nothing to download: a brotli-compressed tar of
+//! `files/moonlight.dll`, `files/version.txt` and `files/plugins/`, its length
 //! as a little-endian u64, then [`MARK`].
 
 use std::{
@@ -10,7 +10,7 @@ use std::{
    path::Path,
 };
 
-const MARK: &[u8] = b"SUNRISE-PAYLOAD1";
+const MARK: &[u8] = b"MOONLIGHT-PAYLOAD1";
 
 /// `file` as the bare launcher and the payload after it, if it has one.
 pub fn split(file: &[u8]) -> (&[u8], Option<&[u8]>) {
@@ -24,7 +24,7 @@ pub fn split(file: &[u8]) -> (&[u8], Option<&[u8]>) {
    parts().map_or((file, None), |(launcher, payload)| (launcher, Some(payload)))
 }
 
-/// Copies the plugins in `from` into `data`, Sunrise's home. Ones it didn't
+/// Copies the plugins in `from` into `data`, MoonLight's home. Ones it didn't
 /// have arrive turned off, and the rest keep how the user left them.
 pub fn add_plugins(from: &Path, data: &Path) -> io::Result<()> {
    let to = data.join("plugins");
@@ -63,7 +63,7 @@ fn with_disabled(choices: &str, names: &[String]) -> io::Result<String> {
    const LIST: &str = r#"{"disabled":["#;
    let rest = choices
       .strip_prefix(LIST)
-      .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "plugins.json is not Sunrise's"))?;
+      .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "plugins.json is not MoonLight's"))?;
    let mut names: Vec<String> = names
       .iter()
       .map(|name| format!("\"{name}\""))
@@ -93,7 +93,7 @@ mod tests {
 
    #[test]
    fn new_plugins_arrive_off_and_the_rest_keep_their_choice() {
-      let dir = std::env::temp_dir().join(format!("sunrise-payload-{}", std::process::id()));
+      let dir = std::env::temp_dir().join(format!("moonlight-payload-{}", std::process::id()));
       let _ = fs::remove_dir_all(&dir);
       let (from, data) = (dir.join("from"), dir.join("data"));
       fs::create_dir_all(&from).unwrap();

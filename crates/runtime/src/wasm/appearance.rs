@@ -13,7 +13,7 @@ use crate::{
    LookError,
    wasm::{
       Guest,
-      bindings::sunrise::plugin::appearance::{
+      bindings::moonlight::plugin::appearance::{
          self,
          Theme,
       },

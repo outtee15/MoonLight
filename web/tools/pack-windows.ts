@@ -15,13 +15,13 @@ if (!out) throw new Error("usage: pack-windows.ts <launcher.exe> <loader.dll> <p
 const UNLISTED = ["example.wasm", "canary.wasm"];
 
 const dll = readFileSync(loader);
-const version = /sunrise-version:([0-9A-Za-z.-]+);/.exec(dll.toString("latin1"))?.[1];
-if (!version) throw new Error(`${loader} carries no sunrise-version marker`);
+const version = /moonlight-version:([0-9A-Za-z.-]+);/.exec(dll.toString("latin1"))?.[1];
+if (!version) throw new Error(`${loader} carries no moonlight-version marker`);
 
-const work = mkdtempSync(join(tmpdir(), "sunrise-pack-"));
+const work = mkdtempSync(join(tmpdir(), "moonlight-pack-"));
 try {
    mkdirSync(join(work, "files", "plugins"), { recursive: true });
-   writeFileSync(join(work, "files", "sunrise.dll"), dll);
+   writeFileSync(join(work, "files", "moonlight.dll"), dll);
    writeFileSync(join(work, "files", "version.txt"), version);
    const names = readdirSync(plugins).filter((name) => name.endsWith(".wasm") && !UNLISTED.includes(name));
    if (names.length === 0) throw new Error(`${plugins} holds no plugins`);
@@ -34,9 +34,9 @@ try {
    });
    const length = Buffer.alloc(8);
    length.writeBigUInt64LE(BigInt(packed.length));
-   const exe = Buffer.concat([readFileSync(launcher), packed, length, Buffer.from("SUNRISE-PAYLOAD1")]);
+   const exe = Buffer.concat([readFileSync(launcher), packed, length, Buffer.from("MOONLIGHT-PAYLOAD1")]);
    writeFileSync(out, exe);
-   console.log(`${out}: Sunrise ${version}, ${names.length} plugins, ${(exe.length / 1e6).toFixed(1)} MB`);
+   console.log(`${out}: MoonLight ${version}, ${names.length} plugins, ${(exe.length / 1e6).toFixed(1)} MB`);
 } finally {
    rmSync(work, { recursive: true, force: true });
 }

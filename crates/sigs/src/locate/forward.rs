@@ -1,7 +1,7 @@
-//! The forward dialog's channel switch, which `sunrise.ui.stayAfterForward`
+//! The forward dialog's channel switch, which `moonlight.ui.stayAfterForward`
 //! turns off.
 
-use sunrise_hook::arm64::Insn;
+use moonlight_hook::arm64::Insn;
 
 use crate::{
    Found,

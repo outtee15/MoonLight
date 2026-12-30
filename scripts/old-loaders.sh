@@ -1,10 +1,10 @@
 #!/bin/sh
-# Unpacks the desktop loaders of older Sunrise releases, each with that
+# Unpacks the desktop loaders of older MoonLight releases, each with that
 # release's version.json, into <out>/<release>/.
 #
 #   sh scripts/old-loaders.sh <out> [<release>...]
 #
-# web/discord.json's `loaders` maps a Discord build this Sunrise no longer
+# web/discord.json's `loaders` maps a Discord build this MoonLight no longer
 # runs on to the last release that did. Unpacked into web/loaders, they are
 # what web/tools/bundle-plugins.ts lists in version.json's `discord_loaders`,
 # and scripts/assemble-site.sh, which deploy-site.yml runs, unpacks the ones
@@ -20,7 +20,7 @@ set -eu
 
 out=${1:?usage: $0 <out> [<release>...]}
 shift
-repo=${GITHUB_REPOSITORY:-outtee15/sunrise}
+repo=${GITHUB_REPOSITORY:-outtee15/MoonLight}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 for release in "$@"; do
@@ -45,7 +45,7 @@ for release in "$@"; do
    fi
    # Named members only, so a stray path in the archive goes nowhere.
    tar xzf "$work/$release/site.tar.gz" -C "$work/$release" --wildcards version.json \
-      'plugins/libsunrise-linux-*.so' 'plugins/libsunrise-macos-*.dylib' 'plugins/sunrise-windows-*.dll'
+      'plugins/libmoonlight-linux-*.so' 'plugins/libmoonlight-macos-*.dylib' 'plugins/moonlight-windows-*.dll'
    for file in "$work/$release"/plugins/*; do
       if [ -f "$file" ] && [ ! -L "$file" ]; then
          cp "$file" "$out/$release/"

@@ -1,7 +1,7 @@
 use std::cell::RefCell;
 
-use exports::sunrise::plugin::ui_handler::Event;
-use sunrise::plugin::{
+use exports::moonlight::plugin::ui_handler::Event;
+use moonlight::plugin::{
    log::{
       Level,
       write,
@@ -26,14 +26,14 @@ use sunrise::plugin::{
       mount,
    },
 };
-use sunrise_sdk::{
+use moonlight_sdk::{
    Slot,
    Tweak,
 };
 
 const STORED: &str = "collapsed";
 
-#[derive(sunrise_sdk::Settings)]
+#[derive(moonlight_sdk::Settings)]
 struct Options {
    #[setting(
       key = "button",
@@ -154,7 +154,7 @@ fn sync_shortcut(on: bool) {
 
 struct CollapseChannels;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    platform: "desktop",
    settings: Options,
    grants: [],

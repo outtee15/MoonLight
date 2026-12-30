@@ -16,17 +16,17 @@ use std::{
    },
 };
 
-use sunrise_hook::{
+use moonlight_hook::{
    Inline,
    image::Image,
 };
-use sunrise_sigs::locate::{
+use moonlight_sigs::locate::{
    WINDOWS_RESTART_SCRIPT,
    windows_restart_script,
 };
 
 /// GPUI's restart script, relaunching through the launcher that started this
-/// Discord so Sunrise loads again. Without one it restarts Discord as GPUI
+/// Discord so MoonLight loads again. Without one it restarts Discord as GPUI
 /// would.
 const RESTART_SCRIPT: &str = r#"$p = if ($env:GPUI_RESTART_PID) { 'GPUI' } else { 'ZED' }
 $get = { param($n) [Environment]::GetEnvironmentVariable("${p}_RESTART_$n") }
@@ -36,10 +36,10 @@ $arguments = & $get 'ARGUMENTS'
 foreach ($name in 'PID','EXECUTABLE','ARGUMENTS') {
     Remove-Item "Env:${p}_RESTART_$name" -ErrorAction SilentlyContinue
 }
-$launcher = $env:SUNRISE_RESTART_EXE
+$launcher = $env:MOONLIGHT_RESTART_EXE
 if ($launcher -and (Test-Path -LiteralPath $launcher -PathType Leaf)) {
     $exePath = $launcher
-    $arguments = "$env:SUNRISE_RESTART_ARGS $arguments"
+    $arguments = "$env:MOONLIGHT_RESTART_ARGS $arguments"
 }
 while (Get-Process -Id $oldPid -ErrorAction SilentlyContinue) {
     Start-Sleep -Seconds 0.1
@@ -50,7 +50,7 @@ Start-Process -FilePath $exePath @opts
 "#;
 
 /// Build 2498's Ctrl+R starts `Discord.exe --phoenix-relaunch <pid>`, which
-/// waits for this process and starts Discord without Sunrise.
+/// waits for this process and starts Discord without MoonLight.
 const RELAUNCH_FLAG: &str = "--phoenix-relaunch";
 
 /// Discord's updater restarts into a new build with `<root>\Discord.exe
@@ -196,17 +196,17 @@ fn is_relaunch(command: &str) -> bool {
 /// The launcher and its command line, waiting for this process to exit,
 /// both NUL-terminated.
 fn relaunch_command(discord: &str) -> Option<(Vec<u16>, Vec<u16>)> {
-   let started = std::env::var_os("SUNRISE_RESTART_EXE")
+   let started = std::env::var_os("MOONLIGHT_RESTART_EXE")
       .map(PathBuf::from)
       .filter(|path| path.is_file());
-   let Some(launcher) = started.or_else(sunrise_ui_desktop::launcher) else {
-      log::warn!("Discord relaunch: no Sunrise launcher, Discord restarts without it");
+   let Some(launcher) = started.or_else(moonlight_ui_desktop::launcher) else {
+      log::warn!("Discord relaunch: no MoonLight launcher, Discord restarts without it");
       return None;
    };
    let mut line = OsString::from("\"");
    line.push(&launcher);
    line.push(format!("\" --wait-pid {} ", std::process::id()));
-   line.push(std::env::var_os("SUNRISE_RESTART_ARGS").unwrap_or_else(|| "--".into()));
+   line.push(std::env::var_os("MOONLIGHT_RESTART_ARGS").unwrap_or_else(|| "--".into()));
    if discord.contains(MINIMIZED_FLAG) {
       line.push(format!(" {MINIMIZED_FLAG}"));
    }
@@ -223,7 +223,7 @@ mod tests {
    use super::is_relaunch;
 
    #[test]
-   fn only_restarts_of_phoenix_go_through_sunrise() {
+   fn only_restarts_of_phoenix_go_through_moonlight() {
       let root = r#""C:\Discord\Discord.exe""#;
       for restart in [
          "--phoenix-relaunch 42",

@@ -52,7 +52,7 @@ fn spawn_reaped(command: &mut Command) -> Result<(), Error> {
          }
       })?;
    let _ = thread::Builder::new()
-      .name("sunrise-reap".to_owned())
+      .name("moonlight-reap".to_owned())
       .spawn(move || child.wait());
    Ok(())
 }
@@ -84,7 +84,7 @@ fn osascript(line: &str, title: &str, body: &str) -> Option<String> {
       .then(|| String::from_utf8_lossy(&output.stdout).trim().to_owned())
 }
 
-const AGENT_LABEL: &str = "tools.sunrise.launcher";
+const AGENT_LABEL: &str = "tools.moonlight.launcher";
 
 fn launch_agent() -> Option<PathBuf> {
    std::env::var_os("HOME")
@@ -132,16 +132,16 @@ impl DesktopHost for Host {
       .is_some_and(|button| button == "Yes")
    }
 
-   /// `$SUNRISE`, which `sunrise-macos.sh` sets in the copy's
-   /// `LSEnvironment`, else where it installs `Sunrise.app`.
+   /// `$MOONLIGHT`, which `moonlight-macos.sh` sets in the copy's
+   /// `LSEnvironment`, else where it installs `MoonLight.app`.
    fn launcher() -> Option<PathBuf> {
       let home = std::env::var_os("HOME").map(PathBuf::from);
-      std::env::var_os("SUNRISE")
+      std::env::var_os("MOONLIGHT")
          .map(PathBuf::from)
          .into_iter()
-         .chain([PathBuf::from("/Applications/Sunrise.app")])
-         .chain(home.map(|home| home.join("Applications/Sunrise.app")))
-         .find(|app| app.join("Contents/MacOS/sunrise").is_file())
+         .chain([PathBuf::from("/Applications/MoonLight.app")])
+         .chain(home.map(|home| home.join("Applications/MoonLight.app")))
+         .find(|app| app.join("Contents/MacOS/moonlight").is_file())
    }
 
    fn set_autostart(mode: Autostart) -> Result<(), Error> {
@@ -155,7 +155,7 @@ impl DesktopHost for Host {
          };
       }
       let app =
-         Self::launcher().ok_or_else(|| platform("Sunrise.app is not installed".to_owned()))?;
+         Self::launcher().ok_or_else(|| platform("MoonLight.app is not installed".to_owned()))?;
       let plist = format!(
          "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST \
           1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist \
@@ -493,7 +493,7 @@ extern "C" fn tray_clicked(_this: Id, _selector: Sel, sender: Id) {
    else {
       return;
    };
-   spawn("sunrise-tray", move || action.run());
+   spawn("moonlight-tray", move || action.run());
 }
 
 /// Runs `work` on a thread of its own, since `AppKit`'s may not block.
@@ -535,8 +535,8 @@ fn start_status_item() {
    // life of the process.
    unsafe {
       let bar = send(class(c"NSStatusBar"), sel(c"systemStatusBar"));
-      let target = target_object(c"SunriseTrayTarget", &[(
-         c"sunriseTray:",
+      let target = target_object(c"MoonLightTrayTarget", &[(
+         c"moonlightTray:",
          tray_clicked as *const c_void,
          c"v@:@",
       )]);
@@ -553,19 +553,19 @@ fn start_status_item() {
          class(c"NSImage"),
          sel(c"imageWithSystemSymbolName:accessibilityDescription:"),
          ns_string("bird"),
-         ns_string("Sunrise"),
+         ns_string("MoonLight"),
       );
       if image.is_null() {
-         send_id(button, sel(c"setTitle:"), ns_string("Sunrise"));
+         send_id(button, sel(c"setTitle:"), ns_string("MoonLight"));
       } else {
          send_id(button, sel(c"setImage:"), image);
       }
-      send_id(button, sel(c"setToolTip:"), ns_string("Sunrise"));
+      send_id(button, sel(c"setToolTip:"), ns_string("MoonLight"));
 
       let menu = send_id(
          send(class(c"NSMenu"), sel(c"alloc")),
          sel(c"initWithTitle:"),
-         ns_string("Sunrise"),
+         ns_string("MoonLight"),
       );
       for (at, entry) in TrayAction::MENU.iter().enumerate() {
          let menu_item = entry.map_or_else(
@@ -575,7 +575,7 @@ fn start_status_item() {
                   send(class(c"NSMenuItem"), sel(c"alloc")),
                   sel(c"initWithTitle:action:keyEquivalent:"),
                   ns_string(action.label()),
-                  sel(c"sunriseTray:"),
+                  sel(c"moonlightTray:"),
                   // An uppercase key adds Shift to the default Command, so
                   // the menu shows the monitor's Shift-Command-X.
                   ns_string(if matches!(action, TrayAction::OpenDevtools) {
@@ -602,7 +602,7 @@ struct Shortcut {
    run:       fn(),
 }
 
-/// Sunrise's shortcuts while Discord is focused: Command-Shift-X opens its
+/// MoonLight's shortcuts while Discord is focused: Command-Shift-X opens its
 /// `DevTools`, which Discord leaves free. Matched by physical key code so
 /// non-Latin layouts (Russian, Greek, etc.) trigger the same key.
 const KVK_ANSI_X: u16 = 0x07;
@@ -671,11 +671,11 @@ extern "C" fn key_down(_block: *const Block, event: Id) -> Id {
    };
    log::info!("shortcuts: key {}", shortcut.label);
    // Opening spawns a browser, which must not block the main thread.
-   spawn("sunrise-shortcut", shortcut.run);
+   spawn("moonlight-shortcut", shortcut.run);
    ptr::null_mut()
 }
 
-/// Whether a plugin's `sunrise.ui.addShortcut` takes the key `code` pressed
+/// Whether a plugin's `moonlight.ui.addShortcut` takes the key `code` pressed
 /// with `pressed`. Command stands in for Control, and Control itself is left
 /// to Discord. Repeats of a taken key are kept from Discord without running
 /// the plugin again.

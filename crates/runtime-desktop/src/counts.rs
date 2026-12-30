@@ -1,5 +1,5 @@
 //! Phoenix's pending friend and message request counts, which
-//! `sunrise.ui.hideCount` hides while the requests themselves stay listed.
+//! `moonlight.ui.hideCount` hides while the requests themselves stay listed.
 //!
 //! The friend requests count is answered with 0 where Phoenix computes it, for
 //! the DM list's Friends row and the inbox's Friends tab, and taken out of the
@@ -23,8 +23,8 @@ use std::{
    },
 };
 
-use sunrise_hook::image::Image;
-use sunrise_sigs::{
+use moonlight_hook::image::Image;
+use moonlight_sigs::{
    Found,
    locate::counts::{
       self,

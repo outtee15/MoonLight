@@ -49,7 +49,7 @@ const ARCH: &str = if cfg!(target_arch = "aarch64") {
 } else {
    "x64"
 };
-/// Discord's own release channels, kept apart from Sunrise's.
+/// Discord's own release channels, kept apart from MoonLight's.
 const CHANNELS: [&str; 4] = ["development", "canary", "ptb", "stable"];
 /// The builds this launcher was released with, for when no site lists newer
 /// ones.
@@ -65,7 +65,7 @@ pub struct Build {
 
 /// Why a build is offered.
 pub enum Source {
-   /// The channel's `discord.json` pins it, so Sunrise is tested with it.
+   /// The channel's `discord.json` pins it, so MoonLight is tested with it.
    Pinned,
    /// The newest on this Discord channel.
    Latest(&'static str),
@@ -276,9 +276,9 @@ mod tests {
 
    #[test]
    fn installs_where_the_launcher_finds_discord() {
-      let local = std::env::temp_dir().join(format!("sunrise-install-{}", std::process::id()));
+      let local = std::env::temp_dir().join(format!("moonlight-install-{}", std::process::id()));
       let app = local.join(r"DiscordPhoenix\app");
-      let work = local.join(r"DiscordPhoenix\app.sunrise-install");
+      let work = local.join(r"DiscordPhoenix\app.moonlight-install");
       let staged = work.join("app");
       fs::create_dir_all(&staged).unwrap();
       fs::write(staged.join("DiscordDevelopment.exe"), "new").unwrap();

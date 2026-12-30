@@ -3,8 +3,8 @@
 fn main() {
    winres::embed(
       winres::Kind::Dll,
-      "sunrise.dll",
-      "Sunrise runtime for Discord Phoenix",
+      "moonlight.dll",
+      "MoonLight runtime for Discord Phoenix",
       None,
    );
 }

@@ -1,6 +1,6 @@
 use std::cell::RefCell;
 
-use sunrise::plugin::{
+use moonlight::plugin::{
    appearance::{
       Face,
       Look,
@@ -205,7 +205,7 @@ async fn select(face: Face, live: bool) {
 
 struct FontChanger;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    platform: ["android", "desktop"],
    grants: [],
    description: "Change Discord's fonts on desktop or import a font on Android",

@@ -3,7 +3,7 @@ use std::{
    collections::BTreeMap,
 };
 
-use sunrise::plugin::{
+use moonlight::plugin::{
    gateway::{
       Filter,
       Payload,
@@ -31,7 +31,7 @@ use sunrise::plugin::{
       set_folder_icon,
    },
 };
-use sunrise_sdk::Event;
+use moonlight_sdk::Event;
 
 /// How many server names label a folder that has no name of its own.
 const NAMED_SERVERS: usize = 3;
@@ -39,7 +39,7 @@ const NAMED_SERVERS: usize = 3;
 /// `Event` does not name it.
 const SETTINGS_UPDATE: &str = "USER_SETTINGS_PROTO_UPDATE";
 
-#[derive(Clone, Copy, sunrise_sdk::Tag)]
+#[derive(Clone, Copy, moonlight_sdk::Tag)]
 enum Hook {
    ReadySupplemental,
    SettingsUpdate,
@@ -289,13 +289,13 @@ async fn refresh() {
 
 struct CustomFolderIcons;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    tags: Hook,
    grants: [gateway, http],
    description: "Shows a picture from a link in place of a server folder's grid of server icons (Desktop, links only)",
    version: "1.0.1",
    author: "bilgi42",
-   min_sunrise: "2026.12.13.2208",
+   min_moonlight: "2026.12.13.2208",
 )]
 impl Plugin for CustomFolderIcons {
    async fn init() -> Result<(), String> {

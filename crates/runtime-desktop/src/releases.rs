@@ -1,4 +1,4 @@
-//! What the Updater tab knows of Sunrise's newest GitHub release. The
+//! What the Updater tab knows of MoonLight's newest GitHub release. The
 //! launcher installs it (`offer_update` in `crates/inject/src/main.rs`), so
 //! the tab only checks, and restarts through the launcher.
 
@@ -51,20 +51,20 @@ pub fn check_and_tell() {
       let found = latest().unwrap_or_else(State::Failed);
       let text = match &found {
          State::Newer(version) => {
-            format!("Sunrise {version} is available. Restart Discord to install it")
+            format!("MoonLight {version} is available. Restart Discord to install it")
          },
          State::Failed(err) => format!("Update check failed: {err}"),
-         _ => "Sunrise is up to date".to_owned(),
+         _ => "MoonLight is up to date".to_owned(),
       };
       set(found);
-      sunrise_ui_desktop::toast(&text);
+      moonlight_ui_desktop::toast(&text);
    });
 }
 
 fn latest() -> Result<State, String> {
-   let answer = sunrise_runtime::fetch::get_with(release::LATEST, vec![(
+   let answer = moonlight_runtime::fetch::get_with(release::LATEST, vec![(
       "User-Agent".to_owned(),
-      "Sunrise".to_owned(),
+      "MoonLight".to_owned(),
    )])
    .map_err(|err| err.to_string())?;
    let answer = String::from_utf8(answer).map_err(|err| err.to_string())?;
@@ -75,7 +75,7 @@ fn latest() -> Result<State, String> {
 /// Restarts Discord through the launcher, which offers the release again even
 /// when the user skipped it.
 pub fn install() {
-   if let Some(launcher) = sunrise_ui_desktop::launcher() {
+   if let Some(launcher) = moonlight_ui_desktop::launcher() {
       let _ = std::fs::remove_file(launcher.with_file_name(release::SKIPPED));
    }
    crate::restart_after_update();

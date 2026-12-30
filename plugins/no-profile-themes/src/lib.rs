@@ -1,7 +1,7 @@
 use std::cell::RefCell;
 
-use exports::sunrise::plugin::rewrite_handler;
-use sunrise::plugin::{
+use exports::moonlight::plugin::rewrite_handler;
+use moonlight::plugin::{
    discord::{
       Interceptor,
       Method,
@@ -19,12 +19,12 @@ use sunrise::plugin::{
    json::Value,
    rewrite::intercept,
 };
-use sunrise_sdk::{
+use moonlight_sdk::{
    Api,
    Event,
 };
 
-#[derive(sunrise_sdk::Settings)]
+#[derive(moonlight_sdk::Settings)]
 struct Options {
    #[setting(
       key = "keepOwn",
@@ -35,7 +35,7 @@ struct Options {
    keep_own: bool,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, sunrise_sdk::Tag)]
+#[derive(Clone, Copy, PartialEq, Eq, moonlight_sdk::Tag)]
 enum Hook {
    Rewrite,
    ReadSelf,
@@ -85,7 +85,7 @@ fn strip(json: &Value) {
 
 struct NoProfileThemes;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
       grants: [rewrite, discord_write],
    description: "Strips profile themes, effects, avatar decorations, and name styles",
    version: "0.3.0",
@@ -136,9 +136,9 @@ impl Plugin for NoProfileThemes {
 
    async fn discord_rewrite_response(
       _tag: Hook,
-      _request: sunrise::plugin::discord::Request,
+      _request: moonlight::plugin::discord::Request,
       status: u16,
-      body: &sunrise::plugin::entities::Body,
+      body: &moonlight::plugin::entities::Body,
    ) -> Option<Response> {
       if !(200..300).contains(&status) {
          return None;

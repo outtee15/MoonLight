@@ -21,7 +21,7 @@ use std::{
    time::Duration,
 };
 
-use sunrise_runtime::{
+use moonlight_runtime::{
    Align,
    DialogSize,
    PageControl,
@@ -37,7 +37,7 @@ use sunrise_runtime::{
       Request,
    },
 };
-use sunrise_themes::{
+use moonlight_themes::{
    Param,
    ParamKind,
    Picked,
@@ -90,12 +90,12 @@ static NOTICE: Mutex<Option<Notice>> = Mutex::new(None);
 fn report(result: Result<String, String>) {
    let notice = match result {
       Ok(done) => {
-         log::info!("sunrise themes: {done}");
+         log::info!("moonlight themes: {done}");
          Notice::Done(done)
       },
       Err(err) => {
-         log::warn!("sunrise themes: {err}");
-         sunrise_ui_desktop::toast(&err);
+         log::warn!("moonlight themes: {err}");
+         moonlight_ui_desktop::toast(&err);
          Notice::Failed(err)
       },
    };
@@ -186,7 +186,7 @@ fn save(name: &str, bytes: &[u8]) -> Result<String, String> {
 
 pub(super) fn import_file() {
    std::thread::spawn(|| {
-      let Some(path) = sunrise_ui_desktop::pick_path(&sunrise_ui_desktop::Pick::THEME) else {
+      let Some(path) = moonlight_ui_desktop::pick_path(&moonlight_ui_desktop::Pick::THEME) else {
          return;
       };
       let name = path
@@ -282,7 +282,7 @@ pub(super) fn confirm_delete(file: String) {
 
 /// The theme watcher applies what the editor saves to the theme in effect.
 pub(super) fn edit(file: String) {
-   if !sunrise_themes::valid_theme_file(&file) {
+   if !moonlight_themes::valid_theme_file(&file) {
       return;
    }
    let path = looks::themes_dir().join(file);
@@ -371,7 +371,7 @@ pub(super) fn open_settings(file: String) {
          file,
          params: spec.meta.params,
       };
-      crate::modal::refill_page_fields(&format!("sunrise-tree-{tree}-"));
+      crate::modal::refill_page_fields(&format!("moonlight-tree-{tree}-"));
       let closed: Arc<dyn Fn() + Send + Sync> = Arc::new(move || close(tree));
       settings.shown = crate::modal::open_page_closing(dialog(&settings), Some(closed));
       let older = SETTINGS
@@ -443,7 +443,7 @@ fn change(tree: u64, event: Option<PageEvent>) {
    drop(slot);
    if reset {
       // The text boxes show what they were created with until refilled.
-      crate::modal::refill_page_fields(&format!("sunrise-tree-{tree}-"));
+      crate::modal::refill_page_fields(&format!("moonlight-tree-{tree}-"));
    }
    crate::modal::replace_page(shown, page);
    save_soon();
@@ -816,19 +816,19 @@ fn toolbar(b: &Builder, supported: bool) -> RawDiv {
    let mut actions = b.h_row(2.0, false);
    for (id, icon, label, action) in [
       (
-         "sunrise-theme-import-url",
+         "moonlight-theme-import-url",
          "LinkPlus",
          "Install from URL",
          Action::ImportThemeUrl,
       ),
       (
-         "sunrise-theme-import-file",
+         "moonlight-theme-import-file",
          "FileUp",
          "Install from File",
          Action::ImportThemeFile,
       ),
       (
-         "sunrise-theme-folder",
+         "moonlight-theme-folder",
          "Folder",
          "Open Themes Folder",
          Action::OpenThemesFolder,
@@ -884,7 +884,7 @@ fn card(b: &Builder, theme: ThemeFile, active: Option<&str>, supported: bool) ->
    let mut controls = b.h_row(8.0, false);
    if theme.settings
       && let Some(mut gear) = b.icon_button(
-         &format!("sunrise-theme-settings-{}", theme.file),
+         &format!("moonlight-theme-settings-{}", theme.file),
          GEAR_SVG,
          "\u{2699}",
          "Settings",
@@ -909,7 +909,7 @@ fn card(b: &Builder, theme: ThemeFile, active: Option<&str>, supported: bool) ->
          Action::DeleteTheme(theme.file.clone()),
       ),
    ] {
-      let id = format!("sunrise-theme-{what}-{}", theme.file);
+      let id = format!("moonlight-theme-{what}-{}", theme.file);
       if let Some(mut icon) = b.tinted_icon_button(&id, svg, label, label, color, action) {
          b.push_any(&mut controls, &mut icon);
       }
@@ -918,7 +918,7 @@ fn card(b: &Builder, theme: ThemeFile, active: Option<&str>, supported: bool) ->
       controls = b.push_div(
          controls,
          b.switch_row(
-            &format!("sunrise-theme-{}", theme.file),
+            &format!("moonlight-theme-{}", theme.file),
             "",
             None,
             active == Some(theme.file.as_str()),

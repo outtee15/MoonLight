@@ -15,8 +15,8 @@ use std::{
    },
 };
 
-use sunrise_hook::image::Image;
-use sunrise_runtime::{
+use moonlight_hook::image::Image;
+use moonlight_runtime::{
    DmListLayoutSpec,
    DmSectionOrder,
    DmSectionSpec,

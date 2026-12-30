@@ -6,7 +6,7 @@ use std::collections::HashMap;
 
 pub mod composer_input;
 
-use sunrise_hook::{
+use moonlight_hook::{
    arm64::Insn,
    image::Format,
 };

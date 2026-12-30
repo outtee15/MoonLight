@@ -17,8 +17,8 @@ use crate::{
    wasm::{
       Guest,
       bindings::{
-         exports::sunrise::plugin::ui_handler::Event as UiEvent,
-         sunrise::plugin::ui,
+         exports::moonlight::plugin::ui_handler::Event as UiEvent,
+         moonlight::plugin::ui,
       },
       imports::{
          Mounted,

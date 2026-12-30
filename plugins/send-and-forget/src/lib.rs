@@ -1,6 +1,6 @@
 use std::cell::RefCell;
 
-use sunrise::plugin::{
+use moonlight::plugin::{
    log::{
       Level,
       write,
@@ -10,7 +10,7 @@ use sunrise::plugin::{
       take,
    },
 };
-use sunrise_sdk::Tweak;
+use moonlight_sdk::Tweak;
 
 thread_local! {
    static HELD: RefCell<Option<Held>> = const { RefCell::new(None) };
@@ -18,7 +18,7 @@ thread_local! {
 
 struct SendAndForget;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    platform: "desktop",
    grants: [],
    description: "Stays in the current channel after forwarding a message to one channel or DM (Desktop)",

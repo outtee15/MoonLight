@@ -1,11 +1,11 @@
 use std::cell::RefCell;
 
-use sunrise::plugin::tweaks::{
+use moonlight::plugin::tweaks::{
    Held,
    take,
 };
 
-#[derive(Clone, Copy, sunrise_sdk::Choice)]
+#[derive(Clone, Copy, moonlight_sdk::Choice)]
 enum Video {
    #[choice(value = "auto", label = "Auto (Discord default)")]
    Auto,
@@ -21,7 +21,7 @@ enum Video {
    Vp8,
 }
 
-#[derive(Clone, Copy, sunrise_sdk::Choice)]
+#[derive(Clone, Copy, moonlight_sdk::Choice)]
 enum Fallback {
    #[choice(value = "none", label = "None")]
    None,
@@ -37,7 +37,7 @@ enum Fallback {
    Vp8,
 }
 
-#[derive(Clone, Copy, sunrise_sdk::Choice)]
+#[derive(Clone, Copy, moonlight_sdk::Choice)]
 enum Audio {
    #[choice(value = "auto", label = "Auto (Discord default)")]
    Auto,
@@ -47,7 +47,7 @@ enum Audio {
    G722,
 }
 
-#[derive(sunrise_sdk::Settings)]
+#[derive(moonlight_sdk::Settings)]
 struct Options {
    #[setting(key = "videoCodec", title = "Preferred video codec", default = Video::Auto)]
    video:    Video,
@@ -71,7 +71,7 @@ thread_local! {
 
 impl Options {
    fn apply(self) -> Result<(), String> {
-      let name = sunrise_sdk::stream_codecs(
+      let name = moonlight_sdk::stream_codecs(
          self.video.as_str(),
          self.fallback.as_str(),
          self.audio.as_str(),
@@ -86,7 +86,7 @@ impl Options {
 
 struct StreamCodecSelector;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    platform: "desktop",
    settings: Options,
    grants: [],
@@ -103,7 +103,7 @@ impl Plugin for StreamCodecSelector {
    async fn setting_changed(_key: OptionsKey, options: Options) {
       if let Err(error) = options.apply() {
          HELD.set(None);
-         sunrise::plugin::log::write(sunrise::plugin::log::Level::Warn, &error);
+         moonlight::plugin::log::write(moonlight::plugin::log::Level::Warn, &error);
       }
    }
 }

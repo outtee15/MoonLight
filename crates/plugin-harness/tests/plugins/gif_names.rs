@@ -1,4 +1,4 @@
-use sunrise_runtime::CommandOutcome;
+use moonlight_runtime::CommandOutcome;
 use plugin_harness::{
    App,
    Message,

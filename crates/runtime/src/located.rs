@@ -9,7 +9,7 @@ use std::{
    time::UNIX_EPOCH,
 };
 
-use sunrise_hook::image::Image;
+use moonlight_hook::image::Image;
 use serde::Serialize;
 use serde_json::Value;
 

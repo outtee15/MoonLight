@@ -10,8 +10,8 @@ use std::{
    },
 };
 
-use sunrise_hook::image::Image;
-use sunrise_sigs::locate::gpui::KeyDown;
+use moonlight_hook::image::Image;
+use moonlight_sigs::locate::gpui::KeyDown;
 
 use crate::shortcuts::{self, Modifiers};
 
@@ -91,7 +91,7 @@ pub unsafe fn press(window: *mut c_void, app: *mut c_void, key: &'static [u8; 1]
 fn alt_gr() -> bool {
    #[cfg(windows)]
    {
-      sunrise_ui_desktop::alt_gr_down()
+      moonlight_ui_desktop::alt_gr_down()
    }
    #[cfg(not(windows))]
    false

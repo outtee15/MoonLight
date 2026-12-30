@@ -1,6 +1,6 @@
 use std::cell::RefCell;
 
-use sunrise::plugin::{
+use moonlight::plugin::{
    log::{
       Level,
       write,
@@ -10,7 +10,7 @@ use sunrise::plugin::{
       take,
    },
 };
-use sunrise_sdk::Tweak;
+use moonlight_sdk::Tweak;
 
 // Like Vencord's ViewIcons. A profile's avatar opens in Discord's media viewer
 // without the copy and save its menu and buttons offer for an attachment.
@@ -22,7 +22,7 @@ thread_local! {
 
 struct ViewIcons;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    platform: "desktop",
    grants: [],
    description: "Lets you copy and save avatars opened in the media viewer (Desktop)",

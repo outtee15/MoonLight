@@ -1,7 +1,7 @@
 //! Profile tab pages drawn from blocks, and full-screen pages from
-//! `sunrise.ui.openPage`.
+//! `moonlight.ui.openPage`.
 
-use sunrise_runtime::js::{
+use moonlight_runtime::js::{
    Engine,
    checked_icon,
    image_allowed,

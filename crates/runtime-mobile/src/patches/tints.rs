@@ -1,12 +1,12 @@
 //! Message author and text colors that plugins ask for.
 
-use sunrise_ui_mobile::{
+use moonlight_ui_mobile::{
    Op,
    Prop,
    Props,
    set_prop,
 };
-use sunrise_wire::Value;
+use moonlight_wire::Value;
 
 use crate::patches::{
    Patches,

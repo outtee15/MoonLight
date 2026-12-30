@@ -1,12 +1,12 @@
 [package]
-name              = "sunrise-sdk"
-description       = "Everything a Sunrise wasm plugin depends on"
+name              = "moonlight-sdk"
+description       = "Everything a MoonLight wasm plugin depends on"
 edition.workspace = true
 license.workspace = true
 version.workspace = true
 
 [dependencies]
-sunrise-sdk-macros = { path = "../sdk-macros" }
+moonlight-sdk-macros = { path = "../sdk-macros" }
 talc               = "5"
 wit-bindgen        = "0.64"
 

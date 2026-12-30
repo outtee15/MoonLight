@@ -1,14 +1,14 @@
 //! What the debug shell shows of Phoenix's mobile bridge: host calls and
 //! events, view events, decoded UI-op batches and the mirrored view tree.
 
-use sunrise_runtime::remote::{
+use moonlight_runtime::remote::{
    self,
    Done,
    Reply,
    Request,
    Ring,
 };
-use sunrise_ui_mobile::{
+use moonlight_ui_mobile::{
    Op,
    Prop,
    inspect::WireJson,

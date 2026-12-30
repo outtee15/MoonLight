@@ -35,8 +35,8 @@ use patcher::{
    manifest::Info,
    zip,
 };
-use sunrise_runtime::fetch;
-use sunrise_sigs::PLUGIN_BUNDLE;
+use moonlight_runtime::fetch;
+use moonlight_sigs::PLUGIN_BUNDLE;
 use sha2::{
    Digest,
    Sha256,
@@ -203,7 +203,7 @@ fn state_mut() -> MutexGuard<'static, State> {
 
 fn set(state: State) {
    *state_mut() = state;
-   sunrise_runtime::refresh_settings();
+   moonlight_runtime::refresh_settings();
 }
 
 #[must_use]
@@ -254,7 +254,7 @@ pub fn check() {
       Ok(Some(build)) => {
          log::info!("discord update: {} is ready", build.version_code);
          let name = build.version_name.clone();
-         let first = sunrise_runtime::first_time(
+         let first = moonlight_runtime::first_time(
             "discord-build-notice",
             &build.version_code.to_string(),
          );
@@ -272,7 +272,7 @@ pub fn check() {
          }
          crate::patches::banners::show_banner(
             "Discord update available".to_owned(),
-            Some(format!("{name}, checked for Sunrise. Tap to update")),
+            Some(format!("{name}, checked for MoonLight. Tap to update")),
             Some("res://ic_mana_puzzle_piece_retry".to_owned()),
             Some(crate::ACCENT),
             // Stays until tapped, since it shows once per build.
@@ -292,10 +292,10 @@ fn newer() -> Result<Option<Build>, String> {
    if cfg!(target_arch = "x86_64") {
       return Ok(None);
    }
-   if !crate::loader::sunrise_signed() {
+   if !crate::loader::moonlight_signed() {
       return Err("signed with another key, so an update signed here cannot replace it".to_owned());
    }
-   let url = sunrise_runtime::update::channel().android_builds();
+   let url = moonlight_runtime::update::channel().android_builds();
    let body = fetch::get(&url).map_err(|err| err.to_string())?;
    let builds =
       serde_json::from_slice::<Builds>(&body).map_err(|err| format!("discord.json: {err}"))?;
@@ -365,7 +365,7 @@ pub fn start() {
       });
       build
    };
-   sunrise_runtime::refresh_settings();
+   moonlight_runtime::refresh_settings();
    thread::spawn(move || {
       // A retry takes a build CI listed since, if any.
       let build = newer().ok().flatten().unwrap_or(build);
@@ -419,7 +419,7 @@ fn update(build: &Build) -> Result<(), String> {
          })
          .chain(
             [
-               "Download the Sunrise loader",
+               "Download the MoonLight loader",
                "Patch and sign",
                "Open the installer",
             ]
@@ -629,10 +629,10 @@ fn download(build: &Build, name: &str, progress: &mut Progress) -> Result<Vec<u8
       progress.done += chunk.len();
       set(State::Running(build.clone(), progress.clone()));
    }
-   let found = sunrise_runtime::hex(&hash.finalize());
+   let found = moonlight_runtime::hex(&hash.finalize());
    if found != split.sha256 {
       return Err(format!(
-         "{} differs from the build Sunrise checked",
+         "{} differs from the build MoonLight checked",
          label(name)
       ));
    }

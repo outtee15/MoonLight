@@ -17,12 +17,12 @@ use std::sync::{
    },
 };
 
-use sunrise_hook::image::Image;
-use sunrise_runtime::{
+use moonlight_hook::image::Image;
+use moonlight_runtime::{
    UiRefusal,
    WasmCompletions,
 };
-use sunrise_sigs::locate::autocomplete::Autocomplete;
+use moonlight_sigs::locate::autocomplete::Autocomplete;
 
 use crate::discord::{
    HostAllocFn,

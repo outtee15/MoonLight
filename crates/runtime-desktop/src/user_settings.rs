@@ -1,5 +1,5 @@
 //! Discord's own user settings update,
-//! [`sunrise_sigs::locate::settings::user_settings_set`], used to turn the
+//! [`moonlight_sigs::locate::settings::user_settings_set`], used to turn the
 //! account's switches on and off locally instead of sending a raw
 //! settings-proto request.
 
@@ -8,7 +8,7 @@ use std::{
    sync::OnceLock,
 };
 
-use sunrise_runtime::discord::DiscordError;
+use moonlight_runtime::discord::DiscordError;
 
 /// `status.show_current_game`'s dotted key in Discord's settings handler.
 pub const GAME_ACTIVITY: &str = "status.show_current_game";

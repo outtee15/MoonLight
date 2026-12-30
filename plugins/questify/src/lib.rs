@@ -1,6 +1,6 @@
 use std::cell::RefCell;
 
-use sunrise::plugin::{
+use moonlight::plugin::{
    discord::{
       Endpoint,
       Interceptor,
@@ -18,7 +18,7 @@ use sunrise::plugin::{
    ui::notify,
 };
 
-#[derive(Clone, Copy, PartialEq, Eq, sunrise_sdk::Choice)]
+#[derive(Clone, Copy, PartialEq, Eq, moonlight_sdk::Choice)]
 enum Hide {
    #[choice(value = "none", label = "None")]
    None,
@@ -28,7 +28,7 @@ enum Hide {
    All,
 }
 
-#[derive(sunrise_sdk::Settings)]
+#[derive(moonlight_sdk::Settings)]
 struct Options {
    #[setting(
       key = "notify",
@@ -47,7 +47,7 @@ struct Options {
 }
 
 /// Quest ids already announced as new, and as ready to claim.
-#[derive(Default, sunrise_sdk::FromJson, sunrise_sdk::ToJson)]
+#[derive(Default, moonlight_sdk::FromJson, moonlight_sdk::ToJson)]
 struct Known {
    seen:  Vec<String>,
    ready: Vec<String>,
@@ -150,7 +150,7 @@ fn announce(quests: &[Value], me: u64) {
 
 struct Questify;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    settings: Options,
    grants: [discord_write],
    description: "Notifies you of new and finished quests, and hides the ones you don't want",

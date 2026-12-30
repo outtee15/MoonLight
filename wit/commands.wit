@@ -1,4 +1,4 @@
-package sunrise:plugin@0.1.0;
+package moonlight:plugin@0.1.0;
 
 interface commands {
    use types.{icon, snowflake};

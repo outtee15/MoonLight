@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report a problem with Sunrise or a bundled plugin.
+about: Report a problem with MoonLight or a bundled plugin.
 ---
 
 ## What happened?
@@ -15,7 +15,7 @@ about: Report a problem with Sunrise or a bundled plugin.
 
 - Operating system and version:
 - Device model or CPU architecture:
-- Sunrise version (shown in Settings):
+- MoonLight version (shown in Settings):
 - Discord Phoenix version or build number:
 - Plugin name and version (if applicable):
 

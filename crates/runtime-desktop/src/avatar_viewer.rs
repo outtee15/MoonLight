@@ -1,5 +1,5 @@
 //! Avatars in the media viewer with copy and save, for
-//! `sunrise.ui.unlockAvatarViewer`.
+//! `moonlight.ui.unlockAvatarViewer`.
 //!
 //! libdiscord builds the `ViewerStart` an avatar opens with copying and
 //! saving turned off and the viewer's options hidden, where an attachment has
@@ -15,8 +15,8 @@ use std::sync::{
    },
 };
 
-use sunrise_hook::image::Image;
-use sunrise_sigs::locate::media_viewer::AvatarViewer;
+use moonlight_hook::image::Image;
+use moonlight_sigs::locate::media_viewer::AvatarViewer;
 
 /// `fn(out: &mut ViewerStart, url, len, animated, options) -> out`. The small
 /// arguments ride in whole registers or stack slots, so they pass through as

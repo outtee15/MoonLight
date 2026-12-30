@@ -12,7 +12,7 @@ use jni_sys::{
    jobject,
    jvalue,
 };
-use sunrise_runtime::fetch::{
+use moonlight_runtime::fetch::{
    FetchError,
    LIMIT,
    Request,

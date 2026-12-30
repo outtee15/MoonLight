@@ -3,8 +3,8 @@ use std::{
    collections::HashSet,
 };
 
-use exports::sunrise::plugin::rewrite_handler;
-use sunrise::plugin::{
+use exports::moonlight::plugin::rewrite_handler;
+use moonlight::plugin::{
    discord::{
       Interceptor,
       Method,
@@ -33,12 +33,12 @@ use sunrise::plugin::{
    rewrite::intercept,
    stores::sql,
 };
-use sunrise_sdk::{
+use moonlight_sdk::{
    Api,
    Event,
 };
 
-#[derive(sunrise_sdk::Settings)]
+#[derive(moonlight_sdk::Settings)]
 struct Options {
    #[setting(
       key = "blurImages",
@@ -70,7 +70,7 @@ struct Options {
    ignore_own_messages: bool,
 }
 
-#[derive(Clone, Copy, sunrise_sdk::Tag)]
+#[derive(Clone, Copy, moonlight_sdk::Tag)]
 enum Hook {
    MessageCreate,
    MessageUpdate,
@@ -104,7 +104,7 @@ impl State {
       }
    }
 
-   fn record(&mut self, channel: &sunrise::plugin::entities::Channel) {
+   fn record(&mut self, channel: &moonlight::plugin::entities::Channel) {
       let Some(id) = channel.id() else {
          return;
       };
@@ -135,7 +135,7 @@ fn ext_after_dot(url: &str, exts: &[&str]) -> bool {
    false
 }
 
-fn media_urls(media: &sunrise::plugin::entities::Media) -> Vec<String> {
+fn media_urls(media: &moonlight::plugin::entities::Media) -> Vec<String> {
    let mut out = Vec::new();
    if let Some(url) = media.url()
       && !url.is_empty()
@@ -315,7 +315,7 @@ fn apply(message: &Message) -> bool {
    conceal(message) || replied
 }
 
-fn cache_ids(rows: &sunrise::plugin::stores::Rows) -> Vec<u64> {
+fn cache_ids(rows: &moonlight::plugin::stores::Rows) -> Vec<u64> {
    let Some(column) = rows.columns.iter().position(|name| name == "k") else {
       return Vec::new();
    };
@@ -325,9 +325,9 @@ fn cache_ids(rows: &sunrise::plugin::stores::Rows) -> Vec<u64> {
          continue;
       };
       let text = match cell {
-         sunrise::plugin::stores::Cell::Text(text) => Some(text.clone()),
-         sunrise::plugin::stores::Cell::Blob(bytes) => String::from_utf8(bytes.clone()).ok(),
-         sunrise::plugin::stores::Cell::Integer(id) => Some(id.to_string()),
+         moonlight::plugin::stores::Cell::Text(text) => Some(text.clone()),
+         moonlight::plugin::stores::Cell::Blob(bytes) => String::from_utf8(bytes.clone()).ok(),
+         moonlight::plugin::stores::Cell::Integer(id) => Some(id.to_string()),
          _ => None,
       };
       // Store keys are `guild:channel`, each id zero-padded to 20 digits.
@@ -343,7 +343,7 @@ fn cache_ids(rows: &sunrise::plugin::stores::Rows) -> Vec<u64> {
 
 struct BlurNsfw;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
       grants: [rewrite, discord_write],
    description: "Blurs images, videos, and GIFs in NSFW channels until clicked",
    version: "0.3.1",
@@ -443,7 +443,7 @@ impl Plugin for BlurNsfw {
       _request: Request,
       status: u16,
       body: &Body,
-   ) -> Option<sunrise::plugin::discord::Response> {
+   ) -> Option<moonlight::plugin::discord::Response> {
       if !(200..300).contains(&status) {
          return None;
       }

@@ -31,7 +31,7 @@
 //! - `arity <addr>...`: how many arguments each function reads (or a call
 //!   site's callee), to compare a hooked function with its detour after an
 //!   update.
-//!   Its last line says whether the slot list Sunrise ships fits them.
+//!   Its last line says whether the slot list MoonLight ships fits them.
 //!
 //! Addresses are hex at the file's preferred base. One below the base is an
 //! RVA. Every address printed carries its RVA too, for a live process's base.
@@ -65,7 +65,7 @@ use misstep::{
    OptionExt,
    ResultExt,
 };
-use sunrise_hook::{
+use moonlight_hook::{
    arm64,
    image::{
       Format,
@@ -74,7 +74,7 @@ use sunrise_hook::{
    pattern::Pattern,
    x86,
 };
-use sunrise_sigs::{
+use moonlight_sigs::{
    Found,
    file::{
       BinaryFile,
@@ -97,10 +97,10 @@ use sunrise_sigs::{
    },
    registry::GatewayRegistry,
 };
-use sunrise_themes::mobile::SlotMap;
+use moonlight_themes::mobile::SlotMap;
 use pound::Parse;
 
-/// Finds the code Sunrise hooks in a Discord binary.
+/// Finds the code MoonLight hooks in a Discord binary.
 ///
 /// With no command, dumps the gateway registry. Addresses are hex at the
 /// file's preferred base, and one below the base is an RVA.
@@ -416,7 +416,7 @@ fn match_builds(
 fn arity(ix: &Index<'_>, addr: usize) {
    let call = ix.function(addr).and_then(|func| {
       func.steps().iter().find(|step| step.at == addr).and_then(|step| match step.op {
-         sunrise_sigs::index::Op::Call(target) => Some(target),
+         moonlight_sigs::index::Op::Call(target) => Some(target),
          _ => None,
       })
    });
@@ -425,7 +425,7 @@ fn arity(ix: &Index<'_>, addr: usize) {
          "{addr:#x}{} fn {:#x} args {:?}",
          call.map_or(String::new(), |target| format!(" calls {target:#x}")),
          func.start,
-         sunrise_sigs::locate::stack_arity(ix, &func)
+         moonlight_sigs::locate::stack_arity(ix, &func)
       ),
       None => println!("{addr:#x} is in no function"),
    }
@@ -722,7 +722,7 @@ fn check(
             if macho {
                checks.report("malloc re-exec", || {
                   image
-                     .find_data(sunrise_sigs::MACOS_REEXEC.as_bytes())
+                     .find_data(moonlight_sigs::MACOS_REEXEC.as_bytes())
                      .first()
                      .map(|&found| at(found))
                      .ok_or_else(|| {
@@ -731,7 +731,7 @@ fn check(
                });
                checks.report("malloc settings", || {
                   image
-                     .find_data(sunrise_sigs::MACOS_MALLOC.as_bytes())
+                     .find_data(moonlight_sigs::MACOS_MALLOC.as_bytes())
                      .first()
                      .map(|&found| at(found))
                      .ok_or_else(|| "the loader can't tell a launch that never re-execs".to_owned())
@@ -841,10 +841,10 @@ fn check(
                   .map(|dismiss| format!("{dismiss:x?}"))
             });
             checks.report("access enforced", || {
-               sunrise_sigs::locate::access_enforced(ix)
+               moonlight_sigs::locate::access_enforced(ix)
                   .map(|func| at(func.start))
                   .or_else(|_| {
-                     sunrise_sigs::locate::access_enforced_inline(ix)
+                     moonlight_sigs::locate::access_enforced_inline(ix)
                         .map(|patches| format!("inline {patches:x?}"))
                   })
             });
@@ -958,7 +958,7 @@ fn check(
 /// Prints the first `count` decoded steps of the function at `at`.
 fn ops(image: &Image<'_>, ix: &Index<'_>, at: usize, count: usize) {
    let end = ix.function(at).map_or(at + count * 4, |func| func.end);
-   for step in sunrise_sigs::index::op::decode(image, ix.isa, at, end)
+   for step in moonlight_sigs::index::op::decode(image, ix.isa, at, end)
       .iter()
       .take(count)
    {
@@ -1014,7 +1014,7 @@ fn events(image: &Image<'_>, out: &mut impl Write) -> misstep::Result<()> {
    Ok(())
 }
 
-/// Whether the slot list Sunrise ships fits `found`, judged by the check the
+/// Whether the slot list MoonLight ships fits `found`, judged by the check the
 /// runtime makes before it themes anything.
 fn fits(ix: &Index<'_>, found: &ColorTables) -> Found<String> {
    let stock = found
@@ -1124,8 +1124,8 @@ impl Tools<'_> {
    /// from `from` to `to`: calls, immediates and the addresses `adrp`
    /// pairs load (with the bytes there when they read as text).
    fn flat(&self, from: usize, to: usize) {
-      use sunrise_hook::arm64::Insn;
-      use sunrise_sigs::index::{
+      use moonlight_hook::arm64::Insn;
+      use moonlight_sigs::index::{
          Native,
          Op,
       };

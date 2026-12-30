@@ -1,6 +1,6 @@
 [package]
-name              = "sunrise-sdk-macros"
-description       = "Proc macros behind sunrise-sdk"
+name              = "moonlight-sdk-macros"
+description       = "Proc macros behind moonlight-sdk"
 edition.workspace = true
 license.workspace = true
 version.workspace = true

@@ -3,11 +3,11 @@ use std::cell::{
    RefCell,
 };
 
-use exports::sunrise::plugin::{
+use exports::moonlight::plugin::{
    discord_write_handler,
    ui_handler,
 };
-use sunrise::plugin::{
+use moonlight::plugin::{
    discord::{
       Interceptor,
       Method,
@@ -36,14 +36,14 @@ use sunrise::plugin::{
       mount,
    },
 };
-use sunrise_sdk::{
+use moonlight_sdk::{
    Api,
    Slot,
 };
 
 const KEY: &str = "enabled";
 
-#[derive(sunrise_sdk::Settings)]
+#[derive(moonlight_sdk::Settings)]
 struct Options {
    #[setting(
       key = "enabled",
@@ -149,7 +149,7 @@ fn set(on: bool) {
 
 struct SilentTyping;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    settings: Options,
    grants: [discord_write],
    description: "Prevents Discord from sending typing indicators",

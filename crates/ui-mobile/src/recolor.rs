@@ -1,4 +1,4 @@
-//! Colour swaps across every UI batch, for `sunrise.ui.remapColors`.
+//! Colour swaps across every UI batch, for `moonlight.ui.remapColors`.
 //!
 //! Only values the host reads as colours change: the colour props, the
 //! `colors` of a gradient, a shadow's `color`, a blur's `tint` and `fallback`,
@@ -8,7 +8,7 @@
 
 use std::collections::HashMap;
 
-use sunrise_wire::{
+use moonlight_wire::{
    Key,
    Value,
 };

@@ -19,7 +19,7 @@ use iced_x86::{
    OpKind,
    Register,
 };
-use sunrise_hook::arm64::Insn;
+use moonlight_hook::arm64::Insn;
 
 use super::rail::{
    self,

@@ -4,19 +4,19 @@ Fast build, patch, install, hot-reload, and live debug CLI for Phoenix Unlock.
 
 .EXAMPLE
 .\scripts\dev.ps1                     # Fast dev-fast Rust build + patch + install + launch
-.\scripts\dev.ps1 -Release            # Release build + update web/plugins/libsunrise-android-arm64.so + install
+.\scripts\dev.ps1 -Release            # Release build + update web/plugins/libmoonlight-android-arm64.so + install
 .\scripts\dev.ps1 -SkipBuild          # Bundle plugins + patch + install (no Rust compile)
 .\scripts\dev.ps1 -HotReload taptap   # Bundle & hot-reload one plugin over ADB (<0.5s)
 .\scripts\dev.ps1 -Logs               # Print live logs from 127.0.0.1:4242
 .\scripts\dev.ps1 -Ops banner         # Inspect recent decoded UI-op batches matching "banner"
 .\scripts\dev.ps1 -Events view        # Inspect recent view/host events
 .\scripts\dev.ps1 -Tree               # Dump live Phoenix view tree from root
-.\scripts\dev.ps1 -Eval "sunrise.ui.root()"
-.\scripts\dev.ps1 -Test               # Run fast desktop Rust unit tests (sunrise-ui-mobile, sunrise-ui-desktop, sunrise-wire)
+.\scripts\dev.ps1 -Eval "moonlight.ui.root()"
+.\scripts\dev.ps1 -Test               # Run fast desktop Rust unit tests (moonlight-ui-mobile, moonlight-ui-desktop, moonlight-wire)
 .\scripts\dev.ps1 -Desktop            # Same loop for Desktop Phoenix: build, copy plugins, restart Discord through the injector
 .\scripts\dev.ps1 -Desktop -Logs      # Any debug-shell command above, against Desktop Phoenix (no adb)
 .\scripts\dev.ps1 -Desktop -Events MESSAGE  # Gateway events, Discord's API requests and native hook hits on desktop
-.\scripts\dev.ps1 -Desktop -Eval "sunrise.native.strings('MESSAGE_CREATE')"
+.\scripts\dev.ps1 -Desktop -Eval "moonlight.native.strings('MESSAGE_CREATE')"
 .\scripts\dev.ps1 -Sigscan strings "some text"   # Offline Discord.exe lookups: check, strings, refs, dis
 #>
 [CmdletBinding()]
@@ -93,9 +93,9 @@ function Get-DebugHeaders {
    # The loader writes the token under the running install's data folder:
    # DiscordPhoenix for the official install, <channel>\phoenix for a Discord
    # channel install. Take the most recently written, which is the live one.
-   $roots = @("DiscordPhoenix\sunrise")
+   $roots = @("DiscordPhoenix\moonlight")
    foreach ($ch in 'Discord', 'DiscordCanary', 'DiscordPTB', 'DiscordDevelopment') {
-      $roots += "$ch\phoenix\sunrise"
+      $roots += "$ch\phoenix\moonlight"
    }
    $tokenFile = $roots |
       ForEach-Object { Join-Path $env:LOCALAPPDATA "$_\debug-shell-token" } |
@@ -103,7 +103,7 @@ function Get-DebugHeaders {
       Sort-Object { (Get-Item $_).LastWriteTime } -Descending |
       Select-Object -First 1
    if (-not $tokenFile) { return @{} }
-   @{ "X-Sunrise-Token" = (Get-Content $tokenFile -Raw).Trim() }
+   @{ "X-MoonLight-Token" = (Get-Content $tokenFile -Raw).Trim() }
 }
 
 # Whether $dir holds Phoenix's executable. Electron Discord shares its names
@@ -114,15 +114,15 @@ function Test-Phoenix([string]$dir) {
       -not (Test-Path (Join-Path $dir "Update.exe"))
 }
 
-# The Discord Phoenix the injector starts, picked as it does: SUNRISE_DISCORD,
+# The Discord Phoenix the injector starts, picked as it does: MOONLIGHT_DISCORD,
 # else the install the launcher saved, else the official installer's, else the
 # newest build of a Discord Stable, PTB or Canary install. A channel install
-# keeps its data, and with it Sunrise's home, in <channel>\phoenix.
+# keeps its data, and with it MoonLight's home, in <channel>\phoenix.
 function Get-Phoenix {
    $local = $env:LOCALAPPDATA
-   $saved = Join-Path $local "Sunrise\discord.txt"
-   $dirs = if ($env:SUNRISE_DISCORD) {
-      @($env:SUNRISE_DISCORD)
+   $saved = Join-Path $local "MoonLight\discord.txt"
+   $dirs = if ($env:MOONLIGHT_DISCORD) {
+      @($env:MOONLIGHT_DISCORD)
    } else {
       @(if (Test-Path $saved) { (Get-Content $saved -Raw).Trim() }) +
          @("DiscordPhoenix", "Discord", "DiscordPTB", "DiscordCanary" | ForEach-Object { Join-Path $local $_ })
@@ -160,7 +160,7 @@ function Get-Phoenix {
       return [pscustomobject]@{
          App     = $app
          Exe     = $exe
-         Home    = if ($channel) { Join-Path $root "phoenix\sunrise" } else { Join-Path $local "DiscordPhoenix\sunrise" }
+         Home    = if ($channel) { Join-Path $root "phoenix\moonlight" } else { Join-Path $local "DiscordPhoenix\moonlight" }
          # Any build of a channel install, so a Discord still running an
          # older build stops too, and Electron Discord beside it keeps running.
          Under   = if ($channel) { Join-Path $root "phoenix-" } else { "$app\" }
@@ -170,7 +170,7 @@ function Get-Phoenix {
          Discord = if ($channel) { $root } elseif ($app -ne (Join-Path $local "DiscordPhoenix\app")) { $app }
       }
    }
-   throw "No Discord Phoenix install found$(if ($env:SUNRISE_DISCORD) { " in $env:SUNRISE_DISCORD" }). Set SUNRISE_DISCORD to the folder it is installed in."
+   throw "No Discord Phoenix install found$(if ($env:MOONLIGHT_DISCORD) { " in $env:MOONLIGHT_DISCORD" }). Set MOONLIGHT_DISCORD to the folder it is installed in."
 }
 
 function Stop-Phoenix($phoenix) {
@@ -195,7 +195,7 @@ if ($Test) {
    Push-Location $RepoRoot
    try {
       $env:CARGO_TARGET_DIR = $TargetDir
-      cargo +stable-x86_64-pc-windows-gnu test -p sunrise-ui-mobile -p sunrise-ui-desktop -p sunrise-wire
+      cargo +stable-x86_64-pc-windows-gnu test -p moonlight-ui-mobile -p moonlight-ui-desktop -p moonlight-wire
       exit $LASTEXITCODE
    } finally {
       Pop-Location
@@ -293,13 +293,13 @@ if ($Desktop) {
          $env:CARGO_TARGET_DIR = $TargetDir
          # A running Phoenix maps the DLL, so cargo can't replace it, but Windows
          # lets a mapped file be renamed.
-         $dll = Join-Path $TargetDir "$profileName\sunrise.dll"
+         $dll = Join-Path $TargetDir "$profileName\moonlight.dll"
          if (Test-Path $dll) {
             Remove-Item "$dll.old" -Force -ErrorAction SilentlyContinue
             Move-Item $dll "$dll.old" -Force -ErrorAction SilentlyContinue
          }
-         Write-Host "Building sunrise-loader and sunrise-inject (windows, profile=$profileName)..."
-         $cargoArgs = @("+stable-x86_64-pc-windows-gnu", "build", "-p", "sunrise-loader", "-p", "sunrise-inject")
+         Write-Host "Building moonlight-loader and moonlight-inject (windows, profile=$profileName)..."
+         $cargoArgs = @("+stable-x86_64-pc-windows-gnu", "build", "-p", "moonlight-loader", "-p", "moonlight-inject")
          if ($Release) { $cargoArgs += "--release" } else { $cargoArgs += @("--profile", "dev-fast") }
          & cargo @cargoArgs
          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -322,9 +322,9 @@ if ($Desktop) {
          if ($phoenix.Discord) { $injectArgs += "--discord", $phoenix.Discord }
          if ($NoRuntime) { $injectArgs += "--no-runtime" }
          # The debug shell otherwise waits for DevTools to open; -Eval and friends need it.
-         $env:SUNRISE_DEVTOOLS = "1"
-         $injectArgs += (Join-Path $outDir "sunrise.dll")
-         & (Join-Path $outDir "sunrise-inject.exe") @injectArgs
+         $env:MOONLIGHT_DEVTOOLS = "1"
+         $injectArgs += (Join-Path $outDir "moonlight.dll")
+         & (Join-Path $outDir "moonlight-inject.exe") @injectArgs
          exit $LASTEXITCODE
       }
    } finally {
@@ -340,7 +340,7 @@ if (-not $SplitDir) {
 Push-Location $RepoRoot
 try {
    $profileName = if ($Release) { "release" } else { "dev-fast" }
-   $soPath = Join-Path $TargetDir "aarch64-linux-android\$profileName\libsunrise.so"
+   $soPath = Join-Path $TargetDir "aarch64-linux-android\$profileName\libmoonlight.so"
 
    if (-not $SkipBuild) {
       $ndk = if ($env:ANDROID_NDK_HOME -and (Test-Path $env:ANDROID_NDK_HOME)) {
@@ -360,15 +360,15 @@ try {
       $cleanPath = ($env:PATH -split ';' | Where-Object { $_ -notmatch 'mingw' }) -join ';'
       $env:PATH = "$(Get-WinTools);$cleanPath"
 
-      Write-Host "Building sunrise-loader (arm64-v8a, profile=$profileName)..."
-      $cargoArgs = @("+stable-x86_64-pc-windows-gnu", "ndk", "-t", "arm64-v8a", "-P", "28", "--link-builtins", "build", "-p", "sunrise-loader")
+      Write-Host "Building moonlight-loader (arm64-v8a, profile=$profileName)..."
+      $cargoArgs = @("+stable-x86_64-pc-windows-gnu", "ndk", "-t", "arm64-v8a", "-P", "28", "--link-builtins", "build", "-p", "moonlight-loader")
       if ($Release) { $cargoArgs += "--release" } else { $cargoArgs += @("--profile", "dev-fast") }
       & cargo @cargoArgs
       if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       if ($Release) {
-         Copy-Item $soPath (Join-Path $RepoRoot "web\plugins\libsunrise-android-arm64.so") -Force
-         Write-Host "Updated web/plugins/libsunrise-android-arm64.so"
+         Copy-Item $soPath (Join-Path $RepoRoot "web\plugins\libmoonlight-android-arm64.so") -Force
+         Write-Host "Updated web/plugins/libmoonlight-android-arm64.so"
       }
    }
 
@@ -376,7 +376,7 @@ try {
    node web/tools/bundle-plugins.ts
    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-   $loader = if (Test-Path $soPath) { $soPath } else { Join-Path $RepoRoot "web\plugins\libsunrise-android-arm64.so" }
+   $loader = if (Test-Path $soPath) { $soPath } else { Join-Path $RepoRoot "web\plugins\libmoonlight-android-arm64.so" }
    $plugins = (Get-Content (Join-Path $RepoRoot "web\plugins\index.json") -Raw | ConvertFrom-Json) |
       Where-Object { $_.name -ne "example" } |
       ForEach-Object { Resolve-Path (Join-Path $RepoRoot "web\plugins\$($_.name).*") | Where-Object { $_.Path -match '\.(js|wasm)$' } | ForEach-Object { "--plugin"; $_.Path } }

@@ -56,9 +56,9 @@ def main [
    }
 
    with-env {
-      SUNRISE_STAND_IN: ($target | path join release libstand_in.so)
-      SUNRISE_EVENTS: ($out | path join events)
-      SUNRISE_PLUGINS: ($out | path join plugins)
+      MOONLIGHT_STAND_IN: ($target | path join release libstand_in.so)
+      MOONLIGHT_EVENTS: ($out | path join events)
+      MOONLIGHT_PLUGINS: ($out | path join plugins)
    } {
       ^cargo test -p plugin-harness --test plugins -- ...$filter
    }

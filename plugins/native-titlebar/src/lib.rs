@@ -1,6 +1,6 @@
 use std::cell::RefCell;
 
-use sunrise::plugin::{
+use moonlight::plugin::{
    log::{
       Level,
       write,
@@ -10,7 +10,7 @@ use sunrise::plugin::{
       take,
    },
 };
-use sunrise_sdk::Tweak;
+use moonlight_sdk::Tweak;
 
 thread_local! {
    static HELD: RefCell<Option<Held>> = const { RefCell::new(None) };
@@ -18,7 +18,7 @@ thread_local! {
 
 struct NativeTitlebar;
 
-#[sunrise_sdk::plugin(
+#[moonlight_sdk::plugin(
    platform: "linux",
    grants: [],
    description: "Uses your system's titlebar and window frame in place of Discord's window buttons (Linux, applies after a restart)",

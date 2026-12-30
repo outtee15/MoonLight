@@ -3,28 +3,28 @@ set -eu
 
 REPO=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 TARGET="${CARGO_TARGET_DIR:-$REPO/target}"
-SUNRISE="$HOME/Library/Application Support/Sunrise"
-COPY="$SUNRISE/Sunrise.app"
-DATA="${LIBDISCORD_DATA_DIR:-$HOME/Library/Application Support/libdiscord}/sunrise"
+MOONLIGHT="$HOME/Library/Application Support/MoonLight"
+COPY="$MOONLIGHT/MoonLight.app"
+DATA="${LIBDISCORD_DATA_DIR:-$HOME/Library/Application Support/libdiscord}/moonlight"
 DISCORD_APP="${DISCORD_APP:-/Applications/Discord Phoenix.app}"
 
 api() {
    tok=$(cat "$DATA/debug-shell-token" 2>/dev/null || true)
-   curl -fsS -H "X-Sunrise-Token: $tok" "$@"
+   curl -fsS -H "X-MoonLight-Token: $tok" "$@"
 }
 
 require_copy() {
    if [ ! -d "$COPY" ]; then
-      echo "No $COPY. Install Sunrise once: $0 install-launcher" >&2
+      echo "No $COPY. Install MoonLight once: $0 install-launcher" >&2
       exit 1
    fi
 }
 
 build() {
    if [ "$1" = release ]; then
-      (cd "$REPO" && cargo build --release -p sunrise-loader)
+      (cd "$REPO" && cargo build --release -p moonlight-loader)
    else
-      (cd "$REPO" && cargo build --profile dev-fast -p sunrise-loader)
+      (cd "$REPO" && cargo build --profile dev-fast -p moonlight-loader)
    fi
 }
 
@@ -43,7 +43,7 @@ plugins() {
 
 launch() {
    require_copy
-   lib="$TARGET/$1/libsunrise.dylib"
+   lib="$TARGET/$1/libmoonlight.dylib"
    if [ ! -f "$lib" ]; then
       echo "Missing $lib (run '$0 run' or '$0 release' first)" >&2
       exit 1
@@ -51,9 +51,9 @@ launch() {
    pkill -f "$COPY/Contents/MacOS/" 2>/dev/null || true
    sleep 0.6
    # A new inode, so a process still mapping the old dylib keeps a valid signature.
-   cp "$lib" "$SUNRISE/libsunrise.dylib.new"
-   mv -f "$SUNRISE/libsunrise.dylib.new" "$SUNRISE/libsunrise.dylib"
-   open -n --env SUNRISE_DEVTOOLS=1 -a "$COPY" --args -ApplePersistenceIgnoreState YES
+   cp "$lib" "$MOONLIGHT/libmoonlight.dylib.new"
+   mv -f "$MOONLIGHT/libmoonlight.dylib.new" "$MOONLIGHT/libmoonlight.dylib"
+   open -n --env MOONLIGHT_DEVTOOLS=1 -a "$COPY" --args -ApplePersistenceIgnoreState YES
    echo "Launched $COPY ($1) with $lib"
 }
 
@@ -120,19 +120,19 @@ case "$cmd" in
       "$TARGET/release/sigscan" "$DISCORD_APP/Contents/MacOS/Discord" "$@"
       ;;
    test)
-      (cd "$REPO" && cargo test -p sunrise-ui-desktop -p sunrise-runtime -p sunrise-runtime-desktop)
+      (cd "$REPO" && cargo test -p moonlight-ui-desktop -p moonlight-runtime -p moonlight-runtime-desktop)
       ;;
    install-launcher)
-      sh "$REPO/scripts/sunrise-macos.sh" "$DISCORD_APP"
+      sh "$REPO/scripts/moonlight-macos.sh" "$DISCORD_APP"
       ;;
    -h | --help | help)
       cat <<HELP
 Usage: $0 <command>
 
-  run               Build dev-fast, copy plugins, and relaunch Sunrise (default)
+  run               Build dev-fast, copy plugins, and relaunch MoonLight (default)
   release           Same with the release profile
   launch [profile]  Relaunch with an existing build (default: dev-fast)
-  plugins           Bundle plugins and copy them to Sunrise's home
+  plugins           Bundle plugins and copy them to MoonLight's home
   hot <plugin>      Bundle one plugin and reload it in the running app
   eval '<js>'       Run JS in the plugin runtime
   logs [n]          Last n runtime log lines (default: 40)
@@ -143,7 +143,7 @@ Usage: $0 <command>
   reset [profile]   Delete launcher.conf (re-triggers onboarding) and relaunch
   sigscan <args>    sigscan against Discord Phoenix (check, strings, refs, dis, ...)
   test              Run Rust unit tests
-  install-launcher  Install Sunrise.app from the local installer
+  install-launcher  Install MoonLight.app from the local installer
 
 Launching opens $COPY directly, so the launcher's
 loader update never replaces the dylib this script copies in.

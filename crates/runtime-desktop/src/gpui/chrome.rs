@@ -1,9 +1,9 @@
-//! The Sunrise page's palette and metrics, so every tab draws from one theme
+//! The MoonLight page's palette and metrics, so every tab draws from one theme
 //! instead of re-reading Discord's tokens in each card.
 
 use crate::mana_theme::{
    color_to_hsla,
-   sunrise_palette,
+   moonlight_palette,
 };
 
 /// The widest the content column grows, in logical pixels. Discord's settings
@@ -25,7 +25,7 @@ pub(super) struct Theme {
 impl Theme {
    /// The palette Discord paints with right now.
    pub(super) fn live() -> Self {
-      let pal = sunrise_palette();
+      let pal = moonlight_palette();
       Self {
          text:     color_to_hsla(pal.text, None),
          muted:    color_to_hsla(pal.text_muted, None),

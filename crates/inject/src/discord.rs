@@ -1,5 +1,5 @@
-//! Installs the Discord build that Sunrise's Updater tab downloaded and
-//! unpacked into `%LOCALAPPDATA%\Sunrise\discord\<version>` (or `manual` for
+//! Installs the Discord build that MoonLight's Updater tab downloaded and
+//! unpacked into `%LOCALAPPDATA%\MoonLight\discord\<version>` (or `manual` for
 //! an explicit developer manifest install)
 //! (`crates/runtime-desktop/src/discord_update.rs`), while Discord is closed.
 //! Normal pinned updates never downgrade a newer Discord; an explicit `manual`
@@ -120,7 +120,7 @@ fn channel_build(dir: &Path) -> Option<PathBuf> {
 }
 
 /// Phoenix's data folder for `app`, which holds `store/<account>` and
-/// Sunrise's home: the channel install's, else the official installer's
+/// MoonLight's home: the channel install's, else the official installer's
 /// `%LOCALAPPDATA%\DiscordPhoenix`.
 pub fn data_dir(local: &Path, app: &Path) -> PathBuf {
    crate::channel::data_dir(app).unwrap_or_else(|| local.join("DiscordPhoenix"))
@@ -279,7 +279,7 @@ pub fn carry_login() -> misstep::Result<()> {
       if err.raw_os_error() == Some(ERROR_NOT_FOUND) {
          return Ok(());
       }
-      misstep::bail!("Sunrise couldn't read Discord's saved login: {err}");
+      misstep::bail!("MoonLight couldn't read Discord's saved login: {err}");
    }
    // SAFETY: CredEnumerateW returned `count` credential pointers at `list`.
    let credentials = unsafe { slice::from_raw_parts(list, count as usize) };
@@ -324,7 +324,7 @@ pub fn carry_login() -> misstep::Result<()> {
    unsafe { CredFree(list.cast()) };
    result.map_err(|err| {
       misstep::report!(
-         "Sunrise installed the Discord update but couldn't carry over your login, so Discord may \
+         "MoonLight installed the Discord update but couldn't carry over your login, so Discord may \
           ask you to sign in again: {err}"
       )
    })
@@ -375,7 +375,7 @@ fn swap(staged: &Path, app: &Path) -> misstep::Result<()> {
       }
       let old = if dest.is_file() {
          let mut old = dest.clone().into_os_string();
-         old.push(".sunrise-old");
+         old.push(".moonlight-old");
          let old = PathBuf::from(old);
          let _ = fs::remove_file(&old);
          fs::rename(&dest, &old)?;
@@ -403,12 +403,12 @@ fn swap(staged: &Path, app: &Path) -> misstep::Result<()> {
       }
       if !stuck.is_empty() {
          misstep::bail!(
-            "Sunrise couldn't install the Discord update ({err}) or put these files back, so \
+            "MoonLight couldn't install the Discord update ({err}) or put these files back, so \
              reinstall Discord: {}",
             stuck.join(", ")
          );
       }
-      misstep::bail!("Sunrise couldn't install the Discord update: {err}");
+      misstep::bail!("MoonLight couldn't install the Discord update: {err}");
    }
    // A helper Discord left running keeps its old copy until it exits.
    for old in moved.into_iter().filter_map(|(_, _, old)| old) {
@@ -456,7 +456,7 @@ mod tests {
 
    #[test]
    fn finds_phoenix_installs_only() {
-      let local = std::env::temp_dir().join(format!("sunrise-installs-{}", std::process::id()));
+      let local = std::env::temp_dir().join(format!("moonlight-installs-{}", std::process::id()));
       let official = local.join("DiscordPhoenix").join("app");
       let script = local.join("Programs").join("Discord Phoenix");
       let squirrel = local.join("DiscordCanary");
@@ -527,7 +527,7 @@ mod tests {
 
    #[test]
    fn finds_channel_installs_newest_build() {
-      let local = std::env::temp_dir().join(format!("sunrise-channels-{}", std::process::id()));
+      let local = std::env::temp_dir().join(format!("moonlight-channels-{}", std::process::id()));
       let canary = local.join("DiscordCanary");
       let (old, new) = (canary.join("phoenix-2.0.101209"), canary.join("phoenix-2.0.101223"));
       let electron = canary.join("app-1.0.1413");
@@ -590,7 +590,7 @@ mod tests {
 
    #[test]
    fn swaps_in_a_staged_build() {
-      let root = std::env::temp_dir().join(format!("sunrise-swap-{}", std::process::id()));
+      let root = std::env::temp_dir().join(format!("moonlight-swap-{}", std::process::id()));
       let (staged, app) = (root.join("staged"), root.join("app"));
       fs::create_dir_all(staged.join("modules")).unwrap();
       fs::create_dir_all(&app).unwrap();
@@ -606,13 +606,13 @@ mod tests {
          "added"
       );
       assert_eq!(fs::read_to_string(app.join("kept.txt")).unwrap(), "kept");
-      assert!(!app.join("Discord.exe.sunrise-old").exists());
+      assert!(!app.join("Discord.exe.moonlight-old").exists());
       fs::remove_dir_all(root).unwrap();
    }
 
    #[test]
    fn replaces_a_renamed_client() {
-      let root = std::env::temp_dir().join(format!("sunrise-rename-{}", std::process::id()));
+      let root = std::env::temp_dir().join(format!("moonlight-rename-{}", std::process::id()));
       let (home, app) = (root.join("home"), root.join("app"));
       let staged = home.join("discord").join("99.0.0.0");
       fs::create_dir_all(&staged).unwrap();
@@ -645,7 +645,7 @@ mod tests {
 
    #[test]
    fn manual_build_bypasses_downgrade_guard() {
-      let root = std::env::temp_dir().join(format!("sunrise-manual-{}", std::process::id()));
+      let root = std::env::temp_dir().join(format!("moonlight-manual-{}", std::process::id()));
       let (home, app) = (root.join("home"), root.join("app"));
       let staged = home.join("discord").join(MANUAL);
       fs::create_dir_all(&staged).unwrap();

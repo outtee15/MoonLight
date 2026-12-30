@@ -2,7 +2,7 @@
 //! hook drops its delete, as `message-logger` does.
 //!
 //! Phoenix deletes your own message without the gateway registry
-//! ([`sunrise_sigs::locate::pending`]): it records a pending delete, which
+//! ([`moonlight_sigs::locate::pending`]): it records a pending delete, which
 //! takes the row off the screen at once, and removes the message from the
 //! store when the server confirms it. Both run the `MESSAGE_DELETE` hooks
 //! first here and do nothing when one drops it. A refused delete then changes
@@ -13,8 +13,8 @@ use std::{
    sync::OnceLock,
 };
 
-use sunrise_hook::image::Image;
-use sunrise_sigs::locate::pending;
+use moonlight_hook::image::Image;
+use moonlight_sigs::locate::pending;
 
 /// `(store, channel, message, action) -> (tag, id)`. Rust returns the pair in
 /// the first two return registers on every platform, which a C return of a
@@ -91,7 +91,7 @@ fn kept(channel: u64, message: u64) -> bool {
    channel != 0
       && message != 0
       && std::panic::catch_unwind(|| {
-         sunrise_runtime::gateway::check_optimistic_delete(channel, message)
+         moonlight_runtime::gateway::check_optimistic_delete(channel, message)
       })
       .unwrap_or(false)
 }

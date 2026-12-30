@@ -3,7 +3,7 @@
 
 use std::collections::HashMap;
 
-use sunrise_hook::arm64::Insn;
+use moonlight_hook::arm64::Insn;
 
 use crate::{
    Found,
@@ -1929,7 +1929,7 @@ fn pre_indexed(ix: &Index<'_>, step: &Step) -> Option<(Reg, isize, u8)> {
    use crate::index::op::Native;
    const PRE: u32 = 1 << 11;
    const SIMD: u32 = 1 << 26;
-   let Native::Arm64(sunrise_hook::arm64::Insn::Writeback {
+   let Native::Arm64(moonlight_hook::arm64::Insn::Writeback {
       rn,
       imm,
       load: true,

@@ -8,7 +8,7 @@
 
 use std::collections::HashMap;
 
-use sunrise_hook::image::Image;
+use moonlight_hook::image::Image;
 
 /// The bitcode wrapper opening each module: magic, version, offset and size
 /// of the bitcode, CPU type.
